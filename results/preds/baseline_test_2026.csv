@@ -1,0 +1,220 @@
+text,label,category,prob
+"E-ZPass Notice: You have an unpaid toll balance of $6.85. To avoid a $50 late fee and registration hold, pay by 12/11 at ezpass-ny-tollpay.com",1,toll,0.6449476854881676
+NYS Toll Services: Our records show an outstanding toll of $4.20 from your recent trip. Please settle today to prevent penalties: nystoll-billing.info/pay,1,toll,0.6878103832384665
+SunPass: Final reminder. Your account has an unpaid toll invoice ($11.70). Service suspension begins tomorrow. Resolve now: sunpass-resolve.com,1,toll,0.7885198032211118
+FasTrak: We were unable to process your last toll payment. Update your billing details within 24 hours to avoid DMV reporting: fastrak-update.net,1,toll,0.4338418730539628
+"The Toll Roads: Invoice #TR-58213 for $3.95 is past due. Reply Y then reopen this message to activate the link, or visit tollroads-invoice.com",1,toll,0.760244505037013
+TxTag Alert: an unpaid toll was recorded on your vehicle. Pay $7.40 now to stop additional fees and protect your license: txtag-pay.top,1,toll,0.7246739767763094
+"Hi, this is a courtesy notice from E-ZPass. A balance of $2.75 remains on your account after a failed charge. Please clear it here: e-zpass-help.org",1,toll,0.6469402777123405
+"Illinois Tollway: You owe $12.51 in unpaid tolls. Per state law, unpaid tolls may lead to fines up to $250. Pay securely: il-tollway-pay.com",1,toll,0.452934369957409
+PA Turnpike: Your toll-by-plate invoice remains unpaid. Settle the $5.60 balance today to avoid a suspension of your registration: paturnpike-tbp.com,1,toll,0.5508018998427623
+MassDOT EZDriveMA: Payment declined for your last toll. Please update your card to avoid a $35 late charge. ezdrivema-secure.com,1,toll,0.6902071931517024
+USPS: Your package is on hold at our facility due to an incomplete address. Please update your details within 12 hours: usps-redelivery-care.com,1,delivery,0.664683026417268
+UPS: We attempted delivery of your parcel today but no one was available. Reschedule your delivery here: ups-reschedule.help,1,delivery,0.34672102600122884
+FedEx: A customs fee of $2.99 is required before your package can be released. Pay now to avoid return to sender: fedex-clearance.net,1,delivery,0.4594578860256745
+USPS Informed Delivery: your item could not be delivered because the house number is missing. Confirm your address: uspsinfo-update.com/track,1,delivery,0.3586991822244948
+DHL Express: Shipment AWB 4471-9920 is pending. A small redelivery fee of $1.49 is needed. Complete payment: dhl-pending-parcel.com,1,delivery,0.37504180409099686
+Amazon Logistics: Your order could not be delivered. Please confirm your shipping address and pay a $0.99 handling fee: amzn-delivery-support.com,1,delivery,0.5229141991806214
+Your USPS package will be returned to the sender in 48 hours unless you confirm delivery preferences. Tap here: uspostal-track.info,1,delivery,0.35732615134861506
+Package notice: we tried to deliver your order but the address label was damaged. Please verify your information to receive it today: parcel-verify.co,1,delivery,0.6583315952340242
+"The USPS has received your request to hold mail. If you did not make this request, cancel it immediately at usps-hold-cancel.com",1,delivery,0.29824526322287
+"FedEx: Hi Jessica, your parcel from Target is waiting for you. Choose a delivery time and confirm your card for verification: fdx-time.com",1,delivery,0.7944861741244656
+"Chase Fraud Alert: Did you attempt a $1,249.00 purchase at Best Buy? If NOT, verify your identity immediately at chase-secure-verify.com",1,bank,0.3334478110579198
+Wells Fargo: Your debit card has been temporarily locked due to unusual activity. Unlock it now: wellsfargo-unlock-card.com,1,bank,0.6505872858038618
+"Bank of America: A new device signed in to your account from Miami, FL. If this wasn't you, secure your account: bofa-protect.net",1,bank,0.7535197425040951
+Citi Alert: Your online access will be suspended today because of missing verification. Please confirm your details at citi-verify-access.com,1,bank,0.5045466332035511
+"Capital One: We detected a suspicious transfer of $780.00 to an external account. Reply NO to cancel, and a specialist will call you shortly.",1,bank,0.6660856576356466
+"TD Bank: Your account has been restricted. To restore full access, log in and complete the security review: td-account-review.com",1,bank,0.5841117855612875
+"Navy Federal: A wire of $2,300 is scheduled from your checking. If you did not authorize this, cancel now at navyfed-cancel.com",1,bank,0.5840741131243327
+Chase: For your protection we've paused your card. A representative will call you from our fraud department. Please keep your phone nearby.,1,bank,0.7243407690131699
+US Bank: We noticed a login attempt that failed 3 times. Please reset your password to keep your account safe: usbank-reset-login.com,1,bank,0.5205926865683117
+"PNC Alert: Your Zelle transfer of $500.00 to Mark Davis is pending. If this was not you, call us right away at 1-888-412-0937.",1,bank,0.6073893793092111
+"Hi, this is the fraud team at Chase. We need to confirm a recent transaction. Please reply with the 6-digit code we just sent to verify it's you.",1,bank,0.5077061223351305
+"Wells Fargo: Your account statement is ready, but we found a billing error in your favor. Claim your $214.33 refund: wf-refund-center.com",1,bank,0.6740562738141265
+"IRS: You are eligible for a tax refund of $1,327.40. Submit your claim before Dec 15 to receive payment: irs-refund-portal.com",1,government,0.8498309417247042
+DMV Notice: Your driver's license will be suspended on 12/14 due to unpaid traffic violations. Pay the outstanding balance now: dmv-ny-payments.com,1,government,0.7148362957841651
+Social Security Administration: Your SSN has been flagged for suspicious activity. Call 1-866-203-5521 immediately to avoid suspension.,1,government,0.7591313648483538
+NYC Dept. of Finance: You have an unpaid parking violation of $65. Pay today to avoid additional penalties: nycparking-ticket.com,1,government,0.4747948199616672
+"Medicare: Your new benefits card is ready, but we need to verify your information before mailing. Confirm here: medicare-card-update.com",1,government,0.49952917549848036
+IRS Notice: A balance is due on your 2025 return. Failure to pay within 24 hours may result in a warrant. Call 1-855-209-7714.,1,government,0.6116937785439965
+Department of Labor: You qualify for a one-time inflation relief payment of $850. Claim before funds run out: dol-relief-claim.com,1,government,0.6057676025565053
+"US Customs: A package addressed to you contains restricted items. To avoid legal action, contact the agent at 1-877-310-6648 today.",1,government,0.30302252419740283
+Your Student Loan Forgiveness application has been approved. Final step: verify your FSA ID at studentaid-forgive.com within 48 hrs.,1,government,0.4832051560902229
+Court Notice: You missed jury duty on 12/02. A fine of $450 is due. Pay now to avoid an arrest warrant: courtfine-pay.com,1,government,0.5502860146178652
+"Hi! I'm Emma, a recruiter at Indeed. We reviewed your resume and have a remote position paying $300-$800/day. Are you interested? Reply YES.",1,job,0.32515618655201406
+"Hello, we are hiring part-time online assistants. Just 1-2 hours a day from your phone, daily pay $200+. Contact our HR on WhatsApp: +44 7451 220 913",1,job,0.5209578999573251
+Amazon HR: You've been selected for a flexible remote role reviewing products. Earn up to $950/week. Message us on Telegram @AmzHiringTeam to start.,1,job,0.544180385405281
+"Hi, this is Sarah from LinkedIn Talent. A company liked your profile and wants to offer you a work-from-home job. Can I share the details?",1,job,0.4453857623317667
+Congratulations! Your application for the Data Entry Clerk role was accepted. Please send a photo of your ID and bank info to set up direct deposit.,1,job,0.5641295401685421
+We are looking for app testers. Complete simple tasks to boost app ratings and earn commission instantly. Training is free. Reply 1 to join.,1,job,0.6893371230028288
+"Hello, I'm a recruiter at Deloitte. Your background matches our remote analyst role ($48/hr). Please add me on WhatsApp so we can talk: +1 646 280 1173",1,job,0.199157417728219
+"Hi there! Our company is offering online jobs: follow and like videos, get paid $5-$20 per task. No experience needed. Interested?",1,job,0.2747000619639217
+"Dear candidate, your interview for the remote customer service position is confirmed. Please download the Signal app and message the hiring manager.",1,job,0.6041080505476875
+"Good news! You have been shortlisted for a mystery shopper role. We will mail you a check for $2,450; deposit it and buy gift cards for evaluation.",1,job,0.31478552422701545
+"Hi, I'm Linda, a financial advisor. Our members made 32% last week trading Bitcoin with our AI signals. Want me to add you to the VIP group?",1,investment,0.4604121662121173
+Your Coinbase account has received 0.25 BTC. Verify your wallet to withdraw funds: coinbase-claim-wallet.com,1,investment,0.8818360191385929
+"Exclusive invite: join our private stock club, where our analyst shares picks with 300% returns. Free for the first 100 members. Reply JOIN.",1,investment,0.8155876779749893
+Elon Musk is giving away crypto to celebrate the launch. Send 0.1 ETH and receive 0.2 ETH back instantly: musk-giveaway-official.com,1,investment,0.5893552209975539
+"Hello, I accidentally saw your number in our trading group. Have you heard about the new AI quant platform? I made $12k this month. Can I show you?",1,investment,0.350554162696089
+"Binance Security: A withdrawal of 1,200 USDT is pending. If you did not request this, cancel it at binance-secure-cancel.com",1,investment,0.2728339186511422
+"Professor Chen's investment class is now free on WhatsApp. Learn how to grow $1,000 into $10,000 with his daily stock tips. Join: wa.me/18452290017",1,investment,0.5846743078959178
+Congrats! You've been chosen for early access to the new Tesla token presale. Buy before Friday for guaranteed 10x gains: tesla-token-presale.io,1,investment,0.6139258133485478
+Your crypto wallet will be deactivated due to a new regulation. Re-verify your recovery phrase to keep your funds: wallet-reverify.com,1,investment,0.7738234911330804
+"Hi Mike, it's Jenny from the investment seminar. The gold trading account I mentioned doubled again. Let me know if you want in before it closes.",1,investment,0.09342644619081136
+"Hi, is this David? This is Amy from the yoga studio, we met last Saturday. Are we still on for coffee this week?",1,wrong_number,0.40589683949216593
+"Hey, are you free for dinner tomorrow? I booked the Italian place we talked about",1,wrong_number,0.21814790719166863
+"Hello, is this Mr. Thompson? Your dentist appointment has been moved. Oh sorry, I think I have the wrong number. You seem nice though, where are you from?",1,wrong_number,0.2117028877509978
+"Sorry to bother you, I got this number from my friend Kevin. He said you could help me with a real estate investment?",1,wrong_number,0.16696075382519499
+Hi Jason! It's Grace from the golf club. My assistant gave me your number. Do you still want to look at the property in Miami?,1,wrong_number,0.11922396650765084
+"Hey long time no see! How have you been? I just moved back to New York, we should catch up.",1,wrong_number,0.16184247558908943
+"Hello, are you the owner of the house on Maple St that's for sale? I'm very interested, please let me know.",1,wrong_number,0.14471126436145573
+"Is this Lisa? I found your number on my old phone. I'm a nurse in Boston, this is so random but nice to meet you!",1,wrong_number,0.24382810866182122
+Apple ID: Your account was locked because of a sign-in from an unknown device. Unlock within 24 hours: appleid-unlock-support.com,1,account,0.49180186951739396
+Netflix: Your payment was declined and your membership will be paused. Update your billing info to keep watching: netflix-billing-update.com,1,account,0.566944748412734
+Your Microsoft 365 subscription has expired. Renew now to avoid losing your files and email: ms365-renewal.com,1,account,0.6760295984375826
+"Instagram: We noticed a login attempt from Russia. If this wasn't you, secure your account now: ig-security-check.com",1,account,0.727593958346656
+Your Google account will be deleted in 48 hours due to inactivity. Keep your account by confirming here: google-account-keep.com,1,account,0.48730653025608556
+Verizon: Your account has an unpaid balance of $89.47. Service will be disconnected today. Pay now: verizon-quickpay.net,1,account,0.7438225182983662
+Spectrum: You are eligible for a $75 loyalty credit on your bill. Claim it here before it expires tonight: spectrum-rewards-claim.com,1,account,0.7169046191779658
+Your iCloud storage is full and your photos will be deleted. Upgrade for free with this promotional link: icloud-free-storage.com,1,account,0.8137224784805096
+Facebook: Your page violated our policies and will be removed. Submit an appeal within 24 hours: meta-appeal-center.com,1,account,0.5122868462618362
+"T-Mobile: Someone requested to port your number to a new carrier. If this wasn't you, stop it now: tmobile-port-stop.com",1,account,0.908658948389189
+Your Venmo account has been limited due to a security issue. Restore access by verifying your identity: venmo-restore.com,1,account,0.7938037690307236
+"Hi, this is Amazon customer support. We noticed an order of an iPhone 17 Pro on your account. If you didn't place it, press reply and call 1-844-602-3317.",1,account,0.7578800433181735
+"Congratulations! You've won a $1,000 Walmart gift card in our holiday giveaway. Claim your prize before midnight: walmart-holiday-winner.com",1,prize,0.8365200938548506
+Costco Member Survey: Complete 3 quick questions and receive a free KitchenAid mixer. Only pay $4.95 shipping: costco-survey-rewards.com,1,prize,0.6434555439618332
+You have unclaimed rewards points worth $312.50 that expire today. Redeem them now: points-redeem-center.com,1,prize,0.6475819097093974
+Target: Thanks for being a loyal customer! You've been selected for a $500 gift card. Confirm your info to receive it: target-loyalty-gift.com,1,prize,0.8135585642846647
+Your phone number was selected in our monthly draw. You won an iPhone 17! Pay the $2 delivery fee to receive it: lucky-draw-winners.com,1,prize,0.7903064729943434
+Starbucks: Celebrate the holidays with a free $50 gift card. Limited to the first 500 customers. Get yours: sbux-holiday-gift.com,1,prize,0.8520079865833111
+Delta Air Lines: You've been awarded two free round-trip tickets. Complete the short survey to claim: delta-reward-flights.com,1,prize,0.7655077362814531
+"Congrats! Your entry won the $5,000 cash prize. To release the funds, please pay the processing fee of $49.99 by gift card.",1,prize,0.8244487291057692
+"Geek Squad: Your annual protection plan will renew for $399.99 today. If you want to cancel, call 1-833-410-2289 within 24 hours.",1,tech_support,0.5012105166512107
+"Norton: Your subscription was renewed for $449.99. To request a refund, contact our billing team at 1-888-205-7716.",1,tech_support,0.6393275611988088
+McAfee Alert: 5 viruses were detected on your phone. Remove them now before your data is stolen: mcafee-phone-clean.com,1,tech_support,0.6879922763252877
+Con Edison: Your power will be disconnected in 2 hours due to an unpaid balance of $213.40. Pay immediately to avoid shutoff: conedpay-now.com,1,utility,0.6388889450266771
+National Grid: A payment issue was found on your account. Update your payment method today to avoid service interruption: ngrid-pay-update.com,1,utility,0.6149798349909048
+PSEG: You are owed a refund of $96.18 due to an overcharge on your last bill. Claim it here: pseg-refund-portal.com,1,utility,0.7538610119106632
+"Zelle: You received a payment of $650.00, but it is on hold. To release the funds, upgrade to a business account here: zelle-business-upgrade.com",1,payment_app,0.3768523433221761
+Cash App: You've received $750 from CashApp Rewards. Accept your payment within 24 hours: cashapp-rewards-claim.com,1,payment_app,0.7671197637070364
+"PayPal: Your account has been charged $599.99 for a crypto purchase. If this wasn't you, call our support at 1-877-512-0089.",1,payment_app,0.6993016285783072
+"Hi, I sent you $300 on Zelle by mistake, it was meant for my sister. Can you please send it back? I'll send you a screenshot.",1,payment_app,0.14283796530045587
+"Hi Mom, I dropped my phone in the toilet, this is my new number. Can you text me on WhatsApp? I need help paying a bill today.",1,family,0.24483413293905265
+"Dad it's me, I'm in trouble and I can't talk right now. I need $900 for a lawyer, please don't tell mom. Can you send it on Zelle?",1,family,0.12593475451773217
+"Hey Grandma, it's your grandson. I got into a car accident and need money for bail. Please keep this between us. I'll explain later.",1,family,0.15285856592557268
+"Hi it's me, my phone broke so I'm using a friend's. Can you buy two $100 Apple gift cards and send me the codes? I'll pay you back tonight.",1,family,0.06734350225580858
+CVS Pharmacy: Your prescription is ready but your insurance information needs to be updated. Please verify here: cvs-rx-verify.com,1,healthcare,0.5263134277963551
+Your health insurance plan will be canceled on Jan 1. You qualify for a $0 premium plan. Reply YES to speak with an agent.,1,healthcare,0.6442258364892516
+Medicare enrollees: you are eligible for a free back brace and glucose monitor. Call 1-866-301-4492 to claim before Dec 31.,1,healthcare,0.946336752561489
+"Hi, I saw your Facebook Marketplace listing. I'm interested but I'm out of state. I'll pay extra for shipping, can you send me a verification code to confirm you're real?",1,rental,0.22630163175377113
+"Hello, the apartment is still available for $1,100/month. I'm abroad so I can't show it, but I'll mail you the keys once you send the deposit by Zelle.",1,rental,0.1283108404347372
+"Hey, are you still coming to the game tonight? I can pick you up around 6:30",0,personal,0.08677971940632835
+"Running 10 min late, grab us a table",0,personal,0.3243152647448051
+Mom says dinner is at 7 on Sunday. Can you bring dessert?,0,personal,0.0845698376992541
+"lol that video was hilarious, sending it to the group chat",0,personal,0.34006059218267376
+Did you finish the reading for tomorrow's class? I'm on chapter 4,0,personal,0.14890083215117755
+"Happy birthday!! Hope you have an amazing day, let's celebrate this weekend",0,personal,0.232325594021621
+Can you send me the photos from Saturday? The one by the lake came out great,0,personal,0.15651889593070564
+"Just landed, I'll text you once I get my bags",0,personal,0.16063688843537205
+"Thanks for helping me move yesterday, pizza is on me next time",0,personal,0.17569614896521943
+Are you watching the Knicks game? That last play was insane,0,personal,0.09239148969934384
+"I left my charger at your place, can I grab it tomorrow morning?",0,personal,0.06583871601073345
+Don't forget we have the dentist at 3. I'll meet you there,0,personal,0.0904330583578506
+"Got the tickets! Section 112, row F. So excited",0,personal,0.11373283979240709
+Can you call me when you get a chance? Nothing urgent,0,personal,0.2587178598883749
+"We're out of milk and eggs, can you stop by the store on your way home?",0,personal,0.23873911816070043
+"The kids loved the gift, thank you so much!",0,personal,0.10020484894970036
+"Hey, it's Priya from the study group. Are we meeting at Butler library or online tomorrow?",0,personal,0.13900976771141785
+"Traffic is crazy on the BQE, gonna be about 20 min late",0,personal,0.2576432309912343
+"Sending you the Venmo for the concert tickets, it's $45 each",0,personal,0.19238243897795998
+Good luck on your interview today! You've got this,0,personal,0.3830168420794566
+"Movie starts at 8:15, I already bought popcorn",0,personal,0.11050389508568273
+Hey can I borrow your notes from Tuesday? I missed the lecture,0,personal,0.27294312099575535
+Grandma is out of surgery and doing well. Visiting hours are until 8,0,personal,0.1626263183484509
+Where did you park? I'm at the north entrance,0,personal,0.05623001522222589
+Do you want Thai or burgers tonight? I'm ordering in 10,0,personal,0.19906847445724782
+Saw this and thought of you haha,0,personal,0.14179965031753633
+"Leaving the office now, see you soon",0,personal,0.17471608874328984
+Can you check if I left the stove on? I'm already on the train,0,personal,0.09218651209705615
+Congrats on the new job!! So proud of you,0,personal,0.27197078075442804
+"Our flight got delayed to 9pm, don't wait up",0,personal,0.17505833644574573
+"Reminder: Your appointment with Dr. Patel is tomorrow, Dec 10 at 2:30 PM. Reply C to confirm or R to reschedule.",0,appointment,0.666945822663156
+"Hi Ryan, this is Smile Dental confirming your cleaning on Friday at 9:00 AM. Reply YES to confirm.",0,appointment,0.5013591127513777
+Your haircut at Barber & Co is booked for Saturday 11:00 AM with Marcus. See you then!,0,appointment,0.3913584603425363
+Reminder from NYU Langone: you have a lab appointment on Dec 12 at 8:00 AM. Please arrive 15 minutes early.,0,appointment,0.4298637065156404
+Jiffy Lube: Your car is ready for pickup. Total due $68.45. We're open until 7 PM.,0,appointment,0.30736538156222354
+This is a reminder that your parent-teacher conference is on Thursday at 4:15 PM in room 204.,0,appointment,0.23917971944068483
+Your table for 4 at Carbone is confirmed for Friday at 7:30 PM. Reply CANCEL if your plans change.,0,appointment,0.43356979931958456
+Planet Fitness: Thanks for checking in today! Your next personal training session is Wed at 6 PM.,0,appointment,0.2654761443442631
+Vet reminder: Bella is due for her annual vaccines. Call us at your convenience to schedule.,0,appointment,0.5979937699241652
+"Your appointment at the Apple Store Fifth Avenue is confirmed for Dec 11, 3:20 PM. Bring your device and charger.",0,appointment,0.4073643185877299
+"Your Uber is arriving. Look for the gray Toyota Camry, license plate KDR 4512.",0,service,0.3958751417051815
+DoorDash: Your order from Joe's Pizza is on the way! Estimated arrival 7:42 PM.,0,service,0.4827175457176942
+Your Amazon package was delivered. It was left at your front door.,0,service,0.1636849447442646
+USPS: Your package will arrive today by 8 PM. Track in the USPS app.,0,service,0.2744491996158319
+Lyft: Your driver Ahmed is 3 minutes away in a white Honda Civic.,0,service,0.28946646016905425
+Instacart: Your shopper Maria has started shopping your order from Whole Foods.,0,service,0.679296339452247
+Con Edison: Your bill of $87.32 is ready. View it in your account or the Con Edison app.,0,service,0.45072439505985334
+Spotify: Your Premium plan renews on Dec 15. No action needed.,0,service,0.33768824031483474
+MTA: Your OMNY card was charged $2.90 at 59 St station.,0,service,0.2292611527244246
+Citi Bike: Your ride ended at W 116 St & Broadway. Duration 14 min.,0,service,0.28074825017874283
+Your Grubhub order is confirmed. Your food will be ready in about 25 minutes.,0,service,0.4210744860438273
+UPS: Your package is out for delivery today. No signature is required.,0,service,0.4964719990762059
+FedEx: Your shipment was delivered on Dec 8 at 2:14 PM and signed for by R. RAHMAN.,0,service,0.35044335033238255
+Verizon: Thanks for your payment of $65.00. Your account is up to date.,0,service,0.6379650322148905
+"Netflix: A new device signed in to your account in New York, NY. If this was you, no action is needed.",0,service,0.6126215807872325
+Starbucks: Your mobile order is ready for pickup at the counter.,0,service,0.6792632583302678
+CVS Pharmacy: Your prescription is ready for pickup at 2504 Broadway. Reply STOP to opt out.,0,service,0.8787937991489599
+Walgreens: Your flu shot record has been added to your profile. Thank you for visiting.,0,service,0.5532268545775821
+Hertz: Your rental is ready at JFK Terminal 4. Your car is in spot B22.,0,service,0.3334971115696273
+Amtrak: Train 2153 to Boston is on time and boarding at Track 7.,0,service,0.22935899523568487
+JetBlue: Your flight B6 615 to Fort Lauderdale is now boarding at gate 12.,0,service,0.681101129578126
+Delta: Your seat assignment has changed to 21C for flight DL 402. View your boarding pass in the Fly Delta app.,0,service,0.5326825550665807
+Your Airbnb host has sent check-in instructions. Check-in is after 3 PM tomorrow.,0,service,0.23631650591923684
+Lowe's: Your order #48213 is ready for curbside pickup. Park in a pickup spot and tap I'm Here in the app.,0,service,0.3284960399112349
+Zipcar: Your reservation starts in 30 minutes at the W 110th St garage.,0,service,0.16052961934209023
+Chase: A $42.18 purchase at TRADER JOE'S was made with your card ending 4421. No action is needed if this was you.,0,bank_legit,0.4253022493323545
+"Bank of America: Your direct deposit of $1,845.20 has posted to your checking account.",0,bank_legit,0.6795899435515117
+"Wells Fargo: Your available balance is $523.07 as of Dec 8. Reply HELP for help, STOP to cancel.",0,bank_legit,0.8956569582566981
+Capital One: Your payment of $250.00 was received. Thank you!,0,bank_legit,0.3052417261838967
+Discover: Your statement is ready. Minimum payment of $35.00 is due Dec 22.,0,bank_legit,0.4592340793087954
+"Amex: You've earned 2,400 Membership Rewards points this month. View them in the app.",0,bank_legit,0.23190744890723652
+Chase: You sent $40.00 to Alex Kim with Zelle. Memo: dinner,0,bank_legit,0.3871141651127874
+Citi: Your card ending 8812 was used for a $129.99 online purchase at Apple.com.,0,bank_legit,0.4460801352021065
+Venmo: Sarah paid you $22.50 for 'pizza night'.,0,bank_legit,0.347316532683692
+PayPal: You've got money! John Lee sent you $60.00 USD.,0,bank_legit,0.17251574043109494
+Your Google verification code is 482913. Don't share it with anyone.,0,2fa,0.3389758733042438
+Chase: Your one-time code is 715209. We will never call you to ask for this code.,0,2fa,0.6213010524618466
+"Your Microsoft account security code is 3381. If you didn't request it, you can ignore this message.",0,2fa,0.39159331347205145
+Use 640218 to verify your Instagram account.,0,2fa,0.6307841861375839
+Your Uber code is 4291. Never share this code.,0,2fa,0.5240513603693435
+Apple ID Code: 902114. Do not share it with anyone.,0,2fa,0.20777079201907614
+WhatsApp code: 551-208. You can also tap on this link to verify your phone: v.whatsapp.com/551208,0,2fa,0.6924941184984966
+Your Amazon OTP is 118342. Do not share it with anyone.,0,2fa,0.26395912143135836
+Columbia University: Your Duo passcode is 7731924.,0,2fa,0.4217037719101671
+Your DoorDash verification code is 3092.,0,2fa,0.7136226573942686
+"Hi team, the meeting has been moved to 3 PM in Conference Room B.",0,work,0.27112476436825894
+Can you review the slides before tomorrow's client call? I added the Q3 numbers.,0,work,0.2904345217705647
+Reminder: timesheets are due by 5 PM Friday.,0,work,0.21258461271823917
+"The server is back up, thanks everyone for your patience.",0,work,0.5322346112046217
+"Hey, are you able to cover my shift on Saturday? I'll take your Tuesday.",0,work,0.16910023609240799
+Interview confirmed for Thursday at 10 AM with the analytics team. The Zoom link is in your email.,0,work,0.32523217079855427
+Payroll: Your W-2 will be available in Workday by January 31.,0,work,0.30695480628687905
+"I'm working from home today, ping me on Slack if you need anything.",0,work,0.11664946445636631
+"Thanks for submitting your report, I'll send feedback by Monday.",0,work,0.3754313042713521
+"Lunch is catered today in the kitchen, come grab some before 1.",0,work,0.07577793538858428
+Columbia SPS: Registration for Spring 2027 opens Monday at 9 AM. Check your registration time in SSOL.,0,school,0.1642095927956517
+Reminder: the final project for APAN 5910 is due Dec 23.,0,school,0.2997349483549455
+Library notice: the book you requested is ready for pickup at Butler Library circulation desk.,0,school,0.22090437299717958
+Your child's school will have a delayed opening tomorrow due to snow.,0,school,0.3053270733502878
+"Office hours are cancelled today, I'll hold extra ones on Thursday at 4.",0,school,0.1360010367823458
+Target Circle: Your order is ready for Drive Up. Head to the store when you're ready and tap I'm on my way.,0,retail,0.2625808169167631
+Best Buy: Your repair is complete. Your laptop is ready for pickup at the Union Square store.,0,retail,0.33996091238649595
+Sephora: Thanks for your purchase! Your receipt has been emailed to you.,0,retail,0.7033417241764788
+Trader Joe's: Thanks for shopping with us. We hope to see you again soon!,0,retail,0.20015712798777505
+Your Costco order has shipped. You'll receive tracking details by email.,0,retail,0.4236251476535941
+NYC Emergency Management: A winter weather advisory is in effect from 7 PM tonight until 10 AM Wednesday. Use caution while traveling.,0,civic,0.24952709731639705
+"NotifyNYC: Alternate side parking is suspended tomorrow, Dec 10, for snow removal.",0,civic,0.2700601676537769
+Your ballot has been received and counted. Thank you for voting. - NYC Board of Elections,0,civic,0.40538295251123047
+NYPL: Your library card will expire next month. Renew online or at any branch.,0,civic,0.29191542606004584
+Con Edison: We've restored power in your area. Thank you for your patience.,0,civic,0.4142524171062676
