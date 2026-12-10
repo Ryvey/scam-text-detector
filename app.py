@@ -6,6 +6,7 @@ Train the models first (uv run python -m scam_detector.run_all).
 
 import gradio as gr
 import joblib
+import numpy as np
 import torch
 
 from scam_detector import lstm
@@ -45,14 +46,24 @@ def load_models():
 MODELS_LOADED = load_models()
 
 
+def log_odds(p):
+    p = np.clip(np.asarray(p, dtype=float), 1e-6, 1 - 1e-6)
+    return np.log(p / (1 - p))
+
+
 def explain(text, model_name):
-    """Score the message, then remove one word at a time to see how much each word matters."""
+    """Score the message, then remove one word at a time to see how much each word matters.
+
+    We compare log-odds rather than probabilities, so words still show up when the
+    model is already very sure (a probability stuck at 0.999 hides everything).
+    """
     predict = MODELS_LOADED[model_name]
     words = text.split()
     full = float(predict([text])[0])
     without = predict([" ".join(words[:i] + words[i + 1:]) for i in range(len(words))])
-    # Positive = the word pushes toward "scam", negative = toward "normal".
-    highlights = [(w + " ", round(full - float(p), 3)) for w, p in zip(words, without)]
+    effect = log_odds(full) - log_odds(without)  # > 0: the word pushes toward scam
+    effect = effect / max(np.abs(effect).max(), 1e-9)  # scale to -1..1 for coloring
+    highlights = [(w + " ", round(float(e), 3)) for w, e in zip(words, effect)]
     verdict = "Likely SCAM" if full >= 0.5 else "Looks normal"
     return {verdict: full if full >= 0.5 else 1 - full}, highlights
 
@@ -66,7 +77,7 @@ EXAMPLES = [
 
 with gr.Blocks(title="Scam Text Detector") as demo:
     gr.Markdown("# Scam Text Detector\nPaste a text message. Red words push the score toward scam, "
-                "blue words toward normal. Compare the old-data model with the updated one.")
+                "purple words toward normal. Compare the old-data model with the updated one.")
     with gr.Row():
         with gr.Column():
             text = gr.Textbox(label="Text message", lines=4)
