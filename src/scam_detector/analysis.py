@@ -93,12 +93,20 @@ def fig_drift(models):
     """Figure 1: recall on each test period, models trained on old data only."""
     fig, ax = plt.subplots(figsize=(6, 3))
     width = 0.8 / len(models)
+    seeds_path = RESULTS / "lstm_seeds.json"
+    seeds = json.loads(seeds_path.read_text())["old only"] if seeds_path.exists() else None
     for i, m in enumerate(models):
-        stats = [boot(preds(m, t).query("label == 1")["prob"] >= 0.5) for t in TEST_SETS]
         x = np.arange(len(TEST_SETS)) + (i - (len(models) - 1) / 2) * width
-        mean = np.array([s[0] for s in stats]) * 100
-        err = np.array([[s[0] - s[1], s[2] - s[0]] for s in stats]).T * 100
-        ax.bar(x, mean, width - 0.03, color=COLORS[m], label=MODEL_NAMES[m])
+        if m == "lstm" and seeds:  # BiLSTM: mean and standard deviation over 5 seeds
+            runs = np.array([[r[t]["recall"] for t in TEST_SETS] for r in seeds]) * 100
+            mean, err = runs.mean(axis=0), runs.std(axis=0)
+            label = MODEL_NAMES[m] + " (5 seeds, \u00b1 1 sd)"
+        else:  # one run, 95% bootstrap interval
+            stats = [boot(preds(m, t).query("label == 1")["prob"] >= 0.5) for t in TEST_SETS]
+            mean = np.array([s[0] for s in stats]) * 100
+            err = np.array([[s[0] - s[1], s[2] - s[0]] for s in stats]).T * 100
+            label = MODEL_NAMES[m] + " (95% interval)"
+        ax.bar(x, mean, width - 0.03, color=COLORS[m], label=label)
         ax.errorbar(x, mean, yerr=err, fmt="none", ecolor=INK, elinewidth=0.8, capsize=2)
         for xi, v in zip(x, mean):
             ax.text(xi, 3, f"{v:.0f}", ha="center", color="white", fontsize=8, fontweight="bold")
@@ -106,7 +114,7 @@ def fig_drift(models):
     ax.set_ylim(0, 100)
     ax.set_ylabel("Scams caught (recall, %)")
     ax.set_title("Recall on each test period, models trained on 2011-12 data", loc="left", color=INK)
-    ax.legend(loc="upper right", ncols=len(models))
+    ax.legend(loc="upper right", fontsize=7.5)
     fig.savefig(FIGS / "fig1_drift.png")
     plt.close(fig)
 
@@ -117,16 +125,27 @@ def fig_regimes(models):
     width = 0.8 / len(models)
     for ax, (label, metric) in zip(axes, [(1, "Scams caught on 2026 set (%)"),
                                           (0, "Normal texts flagged on 2026 set (%)")]):
+        seeds_path = RESULTS / "lstm_seeds.json"
+        seeds = json.loads(seeds_path.read_text()) if seeds_path.exists() else None
+        key = "recall" if label == 1 else "false_alarm_rate"
         for i, m in enumerate(models):
-            vals = []
-            for suffix in REGIMES:
-                d = preds(m + suffix, "test_2026")
-                vals.append(np.nan if d is None else ((d["prob"] >= 0.5)[d["label"] == label]).mean() * 100)
+            vals, errs = [], []
+            for suffix, regime in REGIMES.items():
+                if m == "lstm" and seeds:  # BiLSTM: mean and spread over 5 seeds
+                    runs = np.array([r["test_2026"][key] for r in seeds[regime.replace("Old data only", "old only")]])
+                    vals.append(runs.mean() * 100)
+                    errs.append(runs.std() * 100)
+                else:
+                    d = preds(m + suffix, "test_2026")
+                    vals.append(np.nan if d is None else ((d["prob"] >= 0.5)[d["label"] == label]).mean() * 100)
+                    errs.append(0)
             x = np.arange(len(REGIMES)) + (i - (len(models) - 1) / 2) * width
-            ax.bar(x, vals, width - 0.03, color=COLORS[m], label=MODEL_NAMES[m])
-            for xi, v in zip(x, vals):
+            ax.bar(x, vals, width - 0.03, color=COLORS[m], label=MODEL_NAMES[m] + (" (5 seeds)" if m == "lstm" and seeds else ""))
+            if any(errs):
+                ax.errorbar(x, vals, yerr=errs, fmt="none", ecolor=INK, elinewidth=0.8, capsize=2)
+            for xi, v, e in zip(x, vals, errs):
                 if not np.isnan(v):
-                    ax.text(xi, v + 1.5, f"{v:.0f}", ha="center", fontsize=7, color=INK)
+                    ax.text(xi, v + e + 1.5, f"{v:.0f}", ha="center", fontsize=7, color=INK)
         ax.set_xticks(range(len(REGIMES)), ["Old data\nonly", "+ synthetic\nlegit", "+ 2022\nscams", "+ both"], fontsize=8)
         ax.set_title(metric, loc="left", color=INK, fontsize=9)
         ax.set_ylim(0, 100)
@@ -138,10 +157,18 @@ def fig_regimes(models):
 
 def fig_categories(model):
     """Figure 3: share flagged as scam, by message type, before vs after updating."""
-    cols = {}
+    cols, seed_file = {}, RESULTS / "lstm_seeds_test_2026.csv"
+    use_seeds = model == "lstm" and seed_file.exists()
+    seed_probs = pd.read_csv(seed_file) if use_seeds else None
+    seed_names = {"": "old only", "_updated": "+ 2022 scams", "_updated_synth": "+ both"}
     for suffix in ["", "_updated", "_updated_synth"]:
-        d = preds(model + suffix, "test_2026")
-        d["flag"] = d["prob"] >= 0.5
+        if use_seeds:  # average share flagged over the 5 seeds
+            d = seed_probs[["label", "category"]].copy()
+            runs = seed_probs[[c for c in seed_probs if c.startswith(seed_names[suffix] + " | seed")]]
+            d["flag"] = (runs >= 0.5).mean(axis=1)
+        else:
+            d = preds(model + suffix, "test_2026")
+            d["flag"] = d["prob"] >= 0.5
         cols[REGIMES[suffix]] = d.groupby(["label", "category"])["flag"].mean()
     table = pd.DataFrame(cols) * 100
     fig, axes = plt.subplots(1, 2, figsize=(7.5, 4.2), gridspec_kw={"width_ratios": [1, 1]})
@@ -157,7 +184,8 @@ def fig_categories(model):
                     color="white" if v > 55 else INK)
         ax.set_title(title, loc="left", fontsize=8.5, color=INK)
         ax.tick_params(length=0)
-    fig.suptitle(f"{MODEL_NAMES[model]} on the 2026 set, by message type", x=0.01, ha="left", color=INK)
+    note = " (average of 5 seeds)" if use_seeds else ""
+    fig.suptitle(f"{MODEL_NAMES[model]} on the 2026 set, by message type{note}", x=0.01, ha="left", color=INK)
     fig.tight_layout()
     fig.savefig(FIGS / "fig3_categories.png")
     plt.close(fig)
