@@ -4,13 +4,15 @@ Run:  uv run python -m scam_detector.data
 
 Three time periods of scam text messages:
   * old  - UCI SMS Spam Collection (collected around 2011-2012), spam vs ham
-  * 2023 - real phishing texts from public SMS gateways, 2022-2023
-           (Nahapetyan et al., IEEE S&P 2024), English only, scams only
+  * 2022-23 - real phishing texts from public SMS gateways
+           (Nahapetyan et al., IEEE S&P 2024), English only, scams only.
+           Split by date: 2022 messages are an "update pool" that we may add
+           to training later; 2023 messages are only ever used for testing.
   * 2026 - current-style scams and normal texts written with an LLM
            (data/ai_written_2026.csv, checked by hand)
 
-The model is only ever trained on the old data. The two newer sets are
-used to see how well it holds up on scams it has never seen.
+Models are first trained on old data only, then retrained with the 2022
+scams added ("updated"), to see how much a refresh with recent scams helps.
 """
 
 import re
@@ -65,15 +67,19 @@ def load_old():
     return df.drop_duplicates("text")
 
 
-def load_2023():
+def load_gateway():
     # The file's header is one column short, so we name the columns ourselves.
     cols = ["row", "object_id", "destination", "text", "sender", "time", "time_error"]
     df = pd.read_csv(RAW / "gateway_phishing.csv", header=0, names=cols, index_col=False)
     df["text"] = df["text"].astype(str).str.strip()
     df = df[df["text"].map(is_english)]
-    df = df.assign(sig=df["text"].map(signature)).drop_duplicates("sig")
+    # Keep the earliest copy of each scam, so a 2023 repeat of a 2022 scam
+    # never ends up in the 2023 test set.
+    df = df.assign(sig=df["text"].map(signature)).sort_values("time").drop_duplicates("sig")
     df = df[df["sig"].str.len() >= 20]  # drop messages that are almost only a link
-    return pd.DataFrame({"text": df["text"], "label": 1})
+    df["year"] = pd.to_datetime(df["time"], unit="s").dt.year
+    df["label"] = 1
+    return df
 
 
 def main():
@@ -86,20 +92,24 @@ def main():
     train, rest = train_test_split(old, test_size=0.3, stratify=old["label"], random_state=42)
     val, test_old = train_test_split(rest, test_size=0.5, stratify=rest["label"], random_state=42)
 
-    test_2023 = load_2023()
-    test_2023 = test_2023[~test_2023["text"].isin(train["text"])]
+    gateway = load_gateway()
+    gateway = gateway[~gateway["text"].isin(train["text"])]
+    update_2022 = gateway[gateway["year"] == 2022]
+    test_2023 = gateway[gateway["year"] == 2023]
 
     test_2026 = pd.read_csv(ROOT / "data" / "ai_written_2026.csv")
 
     files = {
         "train": train,
         "val": val,
+        "update_2022": update_2022,
         "test_old": test_old,
         "test_2023": test_2023,
         "test_2026": test_2026,
     }
     for name, df in files.items():
-        df[["text", "label"]].to_csv(OUT / f"{name}.csv", index=False)
+        cols = ["text", "label", "category"] if "category" in df else ["text", "label"]
+        df[cols].to_csv(OUT / f"{name}.csv", index=False)
         print(f"{name:10s} {len(df):6d} messages, {df['label'].mean():.0%} scam")
 
 
