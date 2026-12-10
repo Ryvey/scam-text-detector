@@ -1,16 +1,20 @@
 """Fine-tune DistilBERT, a small pretrained Transformer, with a plain PyTorch loop.
 
-Run:  uv run python -m scam_detector.bert
+Run:  uv run python -m scam_detector.bert             (old data only)
+      uv run python -m scam_detector.bert --updated   (old data + 2022 scams)
 
 The first run downloads the pretrained model from Hugging Face (~250 MB).
 On a laptop CPU, training takes roughly 10-20 minutes; a GPU is used if available.
 """
 
+import json
+
+import numpy as np
 import torch
 from sklearn.metrics import f1_score
 from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
-from scam_detector.evaluate import MODELS, evaluate, load
+from scam_detector.evaluate import MODELS, RESULTS, evaluate, load, training_data
 
 torch.manual_seed(42)
 MODEL_NAME = "distilbert-base-uncased"
@@ -30,7 +34,8 @@ def predict_proba(model, tokenizer, texts, batch_size=64):
 
 
 def main(epochs=3, batch_size=16, lr=2e-5):
-    train, val = load("train"), load("val")
+    train, suffix = training_data()
+    val = load("val")
     tokenizer = AutoTokenizer.from_pretrained(MODEL_NAME)
     model = AutoModelForSequenceClassification.from_pretrained(MODEL_NAME, num_labels=2).to(DEVICE)
 
@@ -40,10 +45,10 @@ def main(epochs=3, batch_size=16, lr=2e-5):
     loss_fn = torch.nn.CrossEntropyLoss(weight=weights)
     opt = torch.optim.AdamW(model.parameters(), lr=lr)
 
-    best_f1, best_state = -1, None
+    best_f1, best_state, history = -1, None, []
     for epoch in range(1, epochs + 1):
         model.train()
-        order = torch.randperm(len(texts))
+        order, losses = torch.randperm(len(texts)), []
         for step, i in enumerate(range(0, len(texts), batch_size)):
             idx = order[i : i + batch_size]
             enc = tokenizer([texts[j] for j in idx], truncation=True, max_length=MAX_LEN,
@@ -52,9 +57,11 @@ def main(epochs=3, batch_size=16, lr=2e-5):
             loss = loss_fn(model(**enc).logits, labels[idx].to(DEVICE))
             loss.backward()
             opt.step()
+            losses.append(loss.item())
             if step % 50 == 0:
                 print(f"epoch {epoch} step {step:4d}  loss {loss.item():.3f}")
         val_f1 = f1_score(val["label"], predict_proba(model, tokenizer, val["text"].tolist()) > 0.5)
+        history.append({"epoch": epoch, "train_loss": float(np.mean(losses)), "val_f1": float(val_f1)})
         print(f"epoch {epoch}  val F1 {val_f1:.3f}")
         if val_f1 > best_f1:
             best_f1 = val_f1
@@ -62,9 +69,11 @@ def main(epochs=3, batch_size=16, lr=2e-5):
 
     model.load_state_dict(best_state)
     MODELS.mkdir(exist_ok=True)
-    model.save_pretrained(MODELS / "bert")
-    tokenizer.save_pretrained(MODELS / "bert")
-    evaluate(lambda t: (predict_proba(model, tokenizer, t) > 0.5).astype(int), "bert")
+    model.save_pretrained(MODELS / f"bert{suffix}")
+    tokenizer.save_pretrained(MODELS / f"bert{suffix}")
+    RESULTS.mkdir(exist_ok=True)
+    (RESULTS / f"bert{suffix}_history.json").write_text(json.dumps(history, indent=2))
+    evaluate(lambda t: predict_proba(model, tokenizer, t), f"bert{suffix}")
 
 
 if __name__ == "__main__":

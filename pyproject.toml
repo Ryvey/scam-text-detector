@@ -11,6 +11,8 @@ dependencies = [
     "pandas",
     "matplotlib",
     "gradio",
+    "tabulate",
+    "joblib",
 ]
 
 [build-system]

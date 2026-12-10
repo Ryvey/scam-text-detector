@@ -1,6 +1,7 @@
 """BiLSTM trained from scratch in PyTorch.
 
-Run:  uv run python -m scam_detector.lstm
+Run:  uv run python -m scam_detector.lstm             (old data only)
+      uv run python -m scam_detector.lstm --updated   (old data + 2022 scams)
 
 Each message becomes a list of word ids. An embedding layer turns each id
 into a vector, a bidirectional LSTM reads the message both ways, and we keep
@@ -8,6 +9,7 @@ the strongest signal across all words (max pooling) before a final layer
 gives one scam score.
 """
 
+import json
 import re
 from collections import Counter
 
@@ -16,9 +18,8 @@ import torch
 from sklearn.metrics import f1_score
 from torch import nn
 
-from scam_detector.evaluate import MODELS, evaluate, load
+from scam_detector.evaluate import MODELS, RESULTS, evaluate, load, training_data
 
-torch.manual_seed(42)
 MAX_LEN = 60
 
 
@@ -38,7 +39,7 @@ class Vocab:
     def encode(self, texts):
         ids = np.zeros((len(texts), MAX_LEN), dtype=np.int64)
         for row, t in enumerate(texts):
-            toks = [self.stoi.get(w, 1) for w in tokenize(t)][:MAX_LEN]
+            toks = [self.stoi.get(w, 1) for w in tokenize(t)][:MAX_LEN] or [1]  # never empty
             ids[row, : len(toks)] = toks
         return torch.from_numpy(ids)
 
@@ -63,35 +64,47 @@ def predict_proba(model, vocab, texts):
         return torch.sigmoid(model(vocab.encode(texts))).numpy()
 
 
-def main(epochs=10, batch_size=32):
-    train, val = load("train"), load("val")
+def train_model(train, val, seed=42, epochs=10, batch_size=32, verbose=True):
+    """Train a BiLSTM and return the epoch with the best validation F1 (early stopping)."""
+    torch.manual_seed(seed)
     vocab = Vocab(train["text"])
     x, y = vocab.encode(train["text"].tolist()), torch.tensor(train["label"].values, dtype=torch.float32)
 
     model = BiLSTM(len(vocab.itos))
-    pos_weight = (y == 0).sum() / (y == 1).sum()  # scams are only 13% of the data
+    pos_weight = (y == 0).sum() / (y == 1).sum()  # scams are the smaller class
     loss_fn = nn.BCEWithLogitsLoss(pos_weight=pos_weight)
     opt = torch.optim.Adam(model.parameters(), lr=1e-3)
 
-    best_f1, best_state = -1, None
+    best_f1, best_state, history = -1, None, []
     for epoch in range(1, epochs + 1):
         model.train()
-        order = torch.randperm(len(x))
+        order, losses = torch.randperm(len(x)), []
         for i in range(0, len(x), batch_size):
             idx = order[i : i + batch_size]
             opt.zero_grad()
             loss = loss_fn(model(x[idx]), y[idx])
             loss.backward()
             opt.step()
+            losses.append(loss.item())
         val_f1 = f1_score(val["label"], predict_proba(model, vocab, val["text"].tolist()) > 0.5)
-        print(f"epoch {epoch:2d}  loss {loss.item():.3f}  val F1 {val_f1:.3f}")
-        if val_f1 > best_f1:  # keep the epoch that does best on validation (early stopping)
+        history.append({"epoch": epoch, "train_loss": float(np.mean(losses)), "val_f1": float(val_f1)})
+        if verbose:
+            print(f"epoch {epoch:2d}  train loss {np.mean(losses):.3f}  val F1 {val_f1:.3f}")
+        if val_f1 > best_f1:
             best_f1, best_state = val_f1, {k: v.clone() for k, v in model.state_dict().items()}
 
     model.load_state_dict(best_state)
+    return model, vocab, history
+
+
+def main():
+    train, suffix = training_data()
+    model, vocab, history = train_model(train, load("val"))
     MODELS.mkdir(exist_ok=True)
-    torch.save({"state": best_state, "itos": vocab.itos}, MODELS / "lstm.pt")
-    evaluate(lambda texts: (predict_proba(model, vocab, texts) > 0.5).astype(int), "lstm")
+    torch.save({"state": model.state_dict(), "itos": vocab.itos}, MODELS / f"lstm{suffix}.pt")
+    RESULTS.mkdir(exist_ok=True)
+    (RESULTS / f"lstm{suffix}_history.json").write_text(json.dumps(history, indent=2))
+    evaluate(lambda texts: predict_proba(model, vocab, texts), f"lstm{suffix}")
 
 
 if __name__ == "__main__":
