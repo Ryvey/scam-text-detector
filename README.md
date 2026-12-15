@@ -1,10 +1,10 @@
 # ScamScope
 
+**[Launch the ScamScope demo ↗](https://ryvey.github.io/scam-text-detector/)** · [Four-page report](docs/ScamScope_Report.pdf) · [Class discussion guide](docs/Discussion.md)
+
 **Do SMS classifiers recognize a scam when the link disappears?**
 
 Ryvey Rahman · Columbia University · APAN 5910 Applied Deep Learning & AI · Fall 2026
-
-[Four-page report](docs/ScamScope_Report.pdf) · [Editable report](docs/ScamScope_Report.md) · [Class discussion guide](docs/Discussion.md)
 
 The updated DistilBERT flagged 65 of 66 synthetic scams containing web addresses. After deleting the addresses from those same messages, it flagged 16. All three updated classifiers missed the four family impersonation examples. A low model score cannot authenticate a sender.
 
@@ -12,7 +12,9 @@ The updated DistilBERT flagged 65 of 66 synthetic scams containing web addresses
 
 ## Open the demo
 
-Download or extract the repository and open [ScamScope.html](ScamScope.html) in a modern browser. The entire dashboard works offline. No installation or account is required. GitHub's source viewer does not execute HTML.
+[Open the interactive dashboard](https://ryvey.github.io/scam-text-detector/) in your browser. No installation or account is required. The examples show saved results from three trained models. New text uses a simple link check. For live predictions on new messages, see [Run Python locally](#run-python-locally).
+
+For offline use, download the repository, extract it and double-click `ScamScope.html`. The [editable report](docs/ScamScope_Report.md) is also available in the repository.
 
 1. In **Analyzer**, start with Delivery. Select **Show scores without link** and compare the scores. Restore the link, then try Family and Appointment.
 2. Switch between **Historical** and **Updated**. The five redacted featured cases include word removal explanations. The label is the synthetic scenario's intended class.
