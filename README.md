@@ -1,62 +1,106 @@
-# Do Scam Detectors Go Out of Date?
+# ScamScope
 
-APAN 5910 Applied Deep Learning & AI, final project (Fall 2026), Ryvey Rahman.
+**Do SMS classifiers recognize a scam when the link disappears?**
 
-**Question:** can a model trained on older scam text messages still catch newer ones, and what is the cheapest way to fix it when it can't?
+Ryvey Rahman · Columbia University · APAN 5910 Applied Deep Learning & AI · Fall 2026
 
-**Short answer:** no. Trained on 2012 messages, the baseline and BiLSTM catch only ~60-67% of 2023 and 2026-style scams, and DistilBERT keeps its recall only by flagging 55% of modern legitimate texts. Retraining with recent scams fixes recall but flags 36-53% of modern legitimate texts (bank alerts, delivery updates, login codes), because "normal" texts drifted too. Adding recent scams **and** 120 LLM-written modern legitimate texts gives every model its best F1: the BiLSTM catches 99% of 2023 scams and 76% of 2026-style scams with 7% false alarms (mean of 5 seeds), and DistilBERT 98% and 72% with under 1% false alarms. Conversational scams ("Hi Mom, this is my new number") are missed by every model.
+[Four-page report](docs/ScamScope_Report.pdf) · [Editable report](docs/ScamScope_Report.md) · [Class discussion guide](docs/Discussion.md)
 
-| Model, trained on old data + both additions | 2023 scams caught | 2026 scams caught | 2026 normal texts flagged | 2026 F1 | 2026 ROC-AUC |
-|---|---|---|---|---|---|
-| tf-idf + logistic regression | 94.8% | 79.8% | 20.9% | 0.795 | 0.84 |
-| BiLSTM (5 seeds) | 99.3% | 76.1% | 7.1% | 0.831 | 0.85 |
-| DistilBERT | 98.1% | 71.6% | 0.9% | 0.830 | 0.91 |
+The updated DistilBERT flagged 65 of 66 synthetic scams containing web addresses. After deleting the addresses from those same messages, it flagged 16. All three updated classifiers missed the four family impersonation examples. A low model score cannot authenticate a sender.
 
-Full tables with intervals: `results/summary.md`.
+![Six paired link-removal comparisons](figures/fig7_links.png)
 
-![Recall by test period](figures/fig1_drift.png)
-![Effect of training data](figures/fig2_regimes.png)
+## Open the demo
 
-## Data
-| Set | Period | Messages | Use |
-|---|---|---|---|
-| [UCI SMS Spam Collection](https://archive.ics.uci.edu/dataset/228/sms+spam+collection) (deduplicated) | 2011-12 | 5,169 (13% spam), split 70/15/15 | train / validation / test |
-| [SMS gateway phishing](https://github.com/wspr-ncsu/sms-phishing) (Nahapetyan et al., IEEE S&P 2024), English, near-duplicates removed | 2022 | 1,113 scams | optional extra training |
-| same source | 2023 | 425 scams | test only |
-| `data/ai_written_2026.csv`, written with an LLM, checked by hand | 2026 style | 109 scams + 110 normal, by type | test only |
-| `data/synthetic_legit_train.csv`, written with an LLM | 2026 style | 120 normal texts | optional extra training |
+Download or extract the repository and open [ScamScope.html](ScamScope.html) in a modern browser. The entire dashboard works offline. No installation or account is required. GitHub's source viewer does not execute HTML.
 
-`scam_detector.data` downloads the two public datasets into `data/raw/` and builds `data/processed/`.
+1. In **Analyzer**, start with Delivery. Select **Show scores without link** and compare the scores. Restore the link, then try Family and Appointment.
+2. Switch between **Historical** and **Updated**. The five redacted featured cases include word removal explanations. The label is the synthetic scenario's intended class.
+3. In **Model results**, change the test source or training setup. Move the threshold to explore the synthetic confusion matrix. Select an error to open it at the analyzer's fixed 50% threshold.
+4. **Data shift** compares sources, training options, validation histories and category counts. **Link lab** shows paired results and the five-seed training intervention. **Methods** explains scope and limitations.
 
-## Models and training setups
-- tf-idf + logistic regression (baseline)
-- BiLSTM trained from scratch (PyTorch)
-- DistilBERT fine-tuned with a plain PyTorch loop
+The public HTML includes recorded classifier scores by ID for all 219 synthetic examples, five redacted featured messages and a simple web-address rule for custom text. The displayed text is redacted for the demo. Recorded scores refer to the original synthetic inputs. Training vocabulary, trained checkpoints and raw message bodies are excluded from the HTML. For live inference on new messages, run the local Python server with trained models. Use fictional or redacted inputs.
 
-Each is trained four ways: old data only, `--synthetic` (+ modern legit texts), `--updated` (+ 2022 scams), and both.
+## Run Python locally
 
-## How to run
+Install [uv](https://docs.astral.sh/uv/). Use the repository root for all commands. Python 3.14 was used for the local study. The lock also supports earlier Python versions from 3.10. Dependency installation and first-time training require network access.
+
+```sh
+uv sync --locked
+uv run python app.py --open
 ```
-uv sync
-uv run python -m scam_detector.run_all              # everything (DistilBERT takes 45-90 min on a laptop CPU)
-uv run python -m scam_detector.run_all --skip-bert  # everything except DistilBERT (~15 min)
-uv run python app.py                                # Gradio demo
+
+The server binds to 127.0.0.1 on port 7874. Pass `--port 7875` if occupied. On Windows, [Start-ScamScope.cmd](Start-ScamScope.cmd) uses an existing project environment or opens the standalone demo if no environment exists. Close the server with Ctrl+C. The first custom request loads available local checkpoints. The mode button explains which results are saved. Checkpoints and raw downloads are excluded from Git. Only use models you trained or trust.
+
+### Train and regenerate
+
+```sh
+uv run python -m scam_detector.run_all
+uv run python app.py --open
 ```
-Single steps: `uv run python -m scam_detector.<data|baseline|lstm|bert|seeds|analysis> [--updated] [--synthetic]`.
 
-Outputs: `results/summary.md` (all numbers with 95% bootstrap intervals and the 5-seed BiLSTM study), `results/errors.md` (most confident mistakes), `results/top_words.md`, `figures/`.
+A full run downloads public data and the base transformer, fits the 12 training configurations, repeats BiLSTM training, runs both link experiments, and rebuilds the results, figures and HTML. Allow several hours on a laptop CPU. This overwrites generated results, so use a separate checkout to preserve the submitted snapshot. The static report describes the submitted runs.
 
-## Code
-| File | What it does |
+For a quicker **two-model live demo** with historical and updated training, run the following in a fresh checkout. These commands leave the standalone dashboard's saved results unchanged.
+
+```sh
+uv run python -m scam_detector.data
+uv run python -m scam_detector.baseline
+uv run python -m scam_detector.baseline --updated --synthetic
+uv run python -m scam_detector.lstm
+uv run python -m scam_detector.lstm --updated --synthetic
+uv run python app.py --open
+```
+
+Add `uv run python -m scam_detector.bert` and `uv run python -m scam_detector.bert --updated --synthetic` for live transformer inference. In partial runs, do not mix newly trained outputs with old predictions in a published comparison.
+
+## Findings
+
+Single checkpoints trained on UCI plus both additions. The transparent link rule requires no training. Gateway data only support recall. All other columns below use the synthetic set and a 0.50 cutoff where relevant.
+
+| Classifier | Gateway recall | Synthetic recall | False alarms | Precision | F1 | ROC AUC |
+|---|---:|---:|---:|---:|---:|---:|
+| URL or domain rule | 100.0% | 60.6% | 1.8% | 97.1% | .746 | .794 |
+| TF-IDF logistic regression | 94.7% | 79.8% | 20.9% | 79.1% | .795 | .839 |
+| BiLSTM | 98.8% | 78.0% | 13.6% | 85.0% | .813 | .869 |
+| DistilBERT | 98.1% | 71.6% | 0.9% | 98.7% | .830 | .913 |
+
+The lower false-alarm rate comes with missed scams. Updated DistilBERT missed 31 of 109 synthetic scams and flagged one of 110 legitimate messages. Its old-data counterpart missed 14 and flagged 60 legitimate messages. See [aligned scores](results/aligned.json), [intervals and original seed study](results/summary.md), and [paired results](results/link_effect.json). The link rule has binary output, so its AUC represents a single decision point with linear interpolation.
+
+**Training intervention.** For each of five matched seeds, one new BiLSTM trained with intact 2022 messages and one with the web addresses removed from 556 of those 1,113 messages. Edited recall improved in all five pairs. False alarms rose in all five pairs too. The mean full-set F1 moved from .835 to .834. These runs use a newly deterministic gateway split and differ from the original seed study. [Per-seed results](results/robustness.json)
+
+![Paired changes across five seeds](figures/fig8_trials.png)
+
+## Data and interpretation
+
+| Source | Role |
 |---|---|
-| `src/scam_detector/data.py` | download, clean, deduplicate, split by date |
-| `src/scam_detector/evaluate.py` | training setups, metrics, saving predictions |
-| `src/scam_detector/baseline.py` | tf-idf + logistic regression |
-| `src/scam_detector/lstm.py` | BiLSTM |
-| `src/scam_detector/bert.py` | DistilBERT fine-tuning |
-| `src/scam_detector/seeds.py` | BiLSTM with 5 seeds per setup |
-| `src/scam_detector/analysis.py` | tables, figures, error analysis |
-| `src/scam_detector/run_all.py` | runs everything in order |
-| `app.py` | Gradio demo with word-level explanations |
+| [UCI SMS Spam Collection](https://archive.ics.uci.edu/dataset/228/sms+spam+collection) via [TSV mirror](https://github.com/justmarkham/pycon-2016-tutorial/blob/master/data/sms.tsv) | 5,169 unique historical texts. Stratified train, validation and test sets of 3,618, 775 and 776. Spam is a proxy for scam risk. |
+| [Nahapetyan et al., IEEE S&P 2024](https://github.com/wspr-ncsu/sms-phishing) | 1,113 gateway positives from 2022 for optional training. 425 per 2023 snapshot. 417 exact shared messages for the submitted comparison. |
+| [Synthetic legitimate messages](data/synthetic_legit_train.csv) | 120 LLM-written training examples, no exact overlap with synthetic test texts. |
+| [Synthetic stress test](data/ai_written_2026.csv) | 109 simulated scams and 110 legitimate texts in contemporary styles. These are constructed scenarios, not observations of real 2026 traffic. |
 
-Built with Claude (Anthropic) as a coding agent; commits it made are marked co-authored.
+The original gateway snapshots differ in eight texts per set. The raw per-run JSON and CSV files preserve the original 425-row results for audit. For cross-model numbers use [aligned.json](results/aligned.json), which matches exact text, checks labels and records a SHA-256 digest. Clean rebuilds now break timestamp ties deterministically and normally compare all 425 rows. Source files are checked by SHA-256. Scores can change after rebuilding, across package versions, and with hardware or random seed.
+
+The English filter is a heuristic and the 40-letter fingerprint does not remove every template variant. Changing data source, class composition, period and label definition together cannot isolate temporal drift. Message-level bootstrap intervals do not include model retraining or template dependence. Neither the test class ratio nor the simulated message style establishes production performance. Generator details and original prompts were not recorded consistently. The CSVs are the reproducible inputs.
+
+## Verify and review
+
+```sh
+uv run python -m unittest discover -s tests -v
+node tests/portable.cjs
+```
+
+Node is optional and only needed for the browser-code unit tests. The Python suite uses the committed artifacts and requires no model downloads. The optional test checks the five views, paired display, missing alerts and offline rule. The tests are intended for a coherent snapshot or completed full run.
+
+| Module in src/scam_detector | Purpose |
+|---|---|
+| data, evaluate | Snapshots, preprocessing, splits and metrics |
+| baseline, lstm, bert, seeds | Logistic regression, PyTorch training, fine-tuning and repeat runs |
+| links, ablation, robustness | Domain matching, paired deletions, bootstrap intervals and matched training |
+| inference, study, analysis, study_plots | Local scoring, exact alignment, summaries and figures |
+| dashboard, run_all | Assemble the self-contained web app and orchestrate training |
+
+[Development and discussion notes](docs/Discussion.md) · [Original proposal](PROPOSAL.md) · [Original interface](figures/fig6_demo.png)
+
+Claude assisted with the first implementation. Codex assisted with the audit, experiments, application, tests and report preparation. Git records the iterations. No service receives messages from the local scoring code.
