@@ -4,7 +4,15 @@ APAN 5910 Applied Deep Learning & AI, final project (Fall 2026), Ryvey Rahman.
 
 **Question:** can a model trained on older scam text messages still catch newer ones, and what is the cheapest way to fix it when it can't?
 
-**Short answer:** no. Models that catch ~95% of 2012 scams catch only ~60-67% of 2023 and 2026-style scams. Retraining with recent scams fixes recall but flags 36-45% of modern legitimate texts (bank alerts, delivery updates, login codes), because "normal" texts drifted too. Adding recent scams **and** 120 LLM-written modern legitimate texts gives the best balance: the BiLSTM catches 99% of 2023 scams and 76% of 2026-style scams with 7% false alarms (mean of 5 seeds). Conversational scams ("Hi Mom, this is my new number") are missed by every model.
+**Short answer:** no. Trained on 2012 messages, the baseline and BiLSTM catch only ~60-67% of 2023 and 2026-style scams, and DistilBERT keeps its recall only by flagging 55% of modern legitimate texts. Retraining with recent scams fixes recall but flags 36-53% of modern legitimate texts (bank alerts, delivery updates, login codes), because "normal" texts drifted too. Adding recent scams **and** 120 LLM-written modern legitimate texts gives every model its best F1: the BiLSTM catches 99% of 2023 scams and 76% of 2026-style scams with 7% false alarms (mean of 5 seeds), and DistilBERT 98% and 72% with under 1% false alarms. Conversational scams ("Hi Mom, this is my new number") are missed by every model.
+
+| Model, trained on old data + both additions | 2023 scams caught | 2026 scams caught | 2026 normal texts flagged | 2026 F1 | 2026 ROC-AUC |
+|---|---|---|---|---|---|
+| tf-idf + logistic regression | 94.8% | 79.8% | 20.9% | 0.795 | 0.84 |
+| BiLSTM (5 seeds) | 99.3% | 76.1% | 7.1% | 0.831 | 0.85 |
+| DistilBERT | 98.1% | 71.6% | 0.9% | 0.830 | 0.91 |
+
+Full tables with intervals: `results/summary.md`.
 
 ![Recall by test period](figures/fig1_drift.png)
 ![Effect of training data](figures/fig2_regimes.png)
