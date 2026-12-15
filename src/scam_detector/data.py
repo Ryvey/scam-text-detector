@@ -15,6 +15,7 @@ Models are first trained on old data only, then retrained with the 2022
 scams added ("updated"), to see how much a refresh with recent scams helps.
 """
 
+import hashlib
 import re
 import urllib.request
 from pathlib import Path
@@ -35,11 +36,20 @@ ENGLISH_WORDS = set(
 )
 
 
+DIGESTS = {
+    "uci_sms.tsv": "7d039a24a6083ed9ef0f806ebad56bbb976e3aeb8de05669173bfdc4996c239d",
+    "gateway_phishing.csv": "d125c394af792faeb2b71b3f7100cad3b4cece02aff78cb4ec1fb9e7db90f230",
+}
+
+
 def download(url, path):
     """Download a file once; skip if it is already there."""
     if not path.exists():
         print(f"Downloading {path.name} ...")
         urllib.request.urlretrieve(url, path)
+    actual = hashlib.sha256(path.read_bytes()).hexdigest()
+    if actual != DIGESTS[path.name]:
+        raise ValueError(f"Unexpected snapshot for {path.name}. Check the upstream revision and local file before retraining.")
 
 
 def is_english(text):
@@ -73,9 +83,10 @@ def load_gateway():
     df = pd.read_csv(RAW / "gateway_phishing.csv", header=0, names=cols, index_col=False)
     df["text"] = df["text"].astype(str).str.strip()
     df = df[df["text"].map(is_english)]
+    # Resolve tied timestamps by text and source row for reproducible splits.
     # Keep the earliest copy of each scam, so a 2023 repeat of a 2022 scam
     # never ends up in the 2023 test set.
-    df = df.assign(sig=df["text"].map(signature)).sort_values("time").drop_duplicates("sig")
+    df = df.assign(sig=df["text"].map(signature)).sort_values(["time", "text", "row"]).drop_duplicates("sig")
     df = df[df["sig"].str.len() >= 20]  # drop messages that are almost only a link
     df["year"] = pd.to_datetime(df["time"], unit="s").dt.year
     df["label"] = 1
