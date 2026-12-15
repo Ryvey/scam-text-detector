@@ -8,5 +8,5 @@
 
 ## + both
 
-- Scam words: https, com, your, to, please, txt, call, stop, visit, free, http, account, text, reply, www, uk, vc, tx, tx vc, our
+- Scam words: https, com, your, to, please, txt, call, stop, visit, free, http, account, text, reply, www, uk, tx vc, tx, vc, our
 - Normal words: my, me, that, ok, am, so, gt, da, but, then, its, lt, how, it, lt gt

@@ -17,6 +17,7 @@ import pandas as pd
 from sklearn.metrics import roc_curve
 
 from scam_detector.evaluate import RESULTS, ROOT, TEST_SETS, MODELS
+from scam_detector.study import preds, aligned
 
 FIGS = ROOT / "figures"
 MODEL_NAMES = {"baseline": "tf-idf + LR", "lstm": "BiLSTM", "bert": "DistilBERT"}
@@ -32,11 +33,6 @@ plt.rcParams.update({
     "axes.grid": True, "axes.grid.axis": "y", "grid.color": GRID, "axes.axisbelow": True,
     "legend.frameon": False, "figure.dpi": 200, "savefig.bbox": "tight",
 })
-
-
-def preds(model, test):
-    path = RESULTS / "preds" / f"{model}_{test}.csv"
-    return pd.read_csv(path) if path.exists() else None
 
 
 def boot(values, n=2000):
@@ -70,7 +66,10 @@ def summary_table(models):
             row["2026 ROC-AUC"] = f"{res['test_2026']['roc_auc']:.3f}"
             rows.append(row)
     table = pd.DataFrame(rows)
-    text = ["# Results (95% bootstrap intervals in brackets)\n", table.to_markdown(index=False)]
+    text = ["# Single checkpoints with 95% message bootstrap intervals\n",
+            f"Gateway recall uses the {len(aligned('test_2023'))} identical messages across all runs. "
+            "2026 denotes synthetic examples. Historical positives are spam.\n",
+            table.to_markdown(index=False)]
 
     seeds_path = RESULTS / "lstm_seeds.json"
     if seeds_path.exists():
@@ -79,13 +78,13 @@ def summary_table(models):
         srows = []
         for regime, runs in seeds.items():
             r = {"training": regime}
-            for test, key in [("test_old", "recall"), ("test_2023", "recall"), ("test_2026", "recall"),
+            for test, key in [("test_old", "recall"), ("test_2026", "recall"),
                               ("test_2026", "false_alarm_rate"), ("test_2026", "f1")]:
                 v = np.array([run[test][key] for run in runs])
                 r[f"{test} {key}"] = f"{v.mean():.1%} ± {v.std():.1%}" if key != "f1" else f"{v.mean():.3f} ± {v.std():.3f}"
             srows.append(r)
         text.append(pd.DataFrame(srows).to_markdown(index=False))
-    (RESULTS / "summary.md").write_text("\n".join(text) + "\n")
+    (RESULTS / "summary.md").write_text("\n".join(text) + "\n", encoding="utf-8")
     print("\n".join(text))
 
 
@@ -93,27 +92,20 @@ def fig_drift(models):
     """Figure 1: recall on each test period, models trained on old data only."""
     fig, ax = plt.subplots(figsize=(6, 3))
     width = 0.8 / len(models)
-    seeds_path = RESULTS / "lstm_seeds.json"
-    seeds = json.loads(seeds_path.read_text())["old only"] if seeds_path.exists() else None
     for i, m in enumerate(models):
         x = np.arange(len(TEST_SETS)) + (i - (len(models) - 1) / 2) * width
-        if m == "lstm" and seeds:  # BiLSTM: mean and standard deviation over 5 seeds
-            runs = np.array([[r[t]["recall"] for t in TEST_SETS] for r in seeds]) * 100
-            mean, err = runs.mean(axis=0), runs.std(axis=0)
-            label = MODEL_NAMES[m] + " (5 seeds, \u00b1 1 sd)"
-        else:  # one run, 95% bootstrap interval
-            stats = [boot(preds(m, t).query("label == 1")["prob"] >= 0.5) for t in TEST_SETS]
-            mean = np.array([s[0] for s in stats]) * 100
-            err = np.array([[s[0] - s[1], s[2] - s[0]] for s in stats]).T * 100
-            label = MODEL_NAMES[m] + " (95% interval)"
+        stats = [boot(preds(m, t).query("label == 1")["prob"] >= 0.5) for t in TEST_SETS]
+        mean = np.array([s[0] for s in stats]) * 100
+        err = np.array([[s[0] - s[1], s[2] - s[0]] for s in stats]).T * 100
+        label = MODEL_NAMES[m] + " (95% interval)"
         ax.bar(x, mean, width - 0.03, color=COLORS[m], label=label)
         ax.errorbar(x, mean, yerr=err, fmt="none", ecolor=INK, elinewidth=0.8, capsize=2)
         for xi, v in zip(x, mean):
             ax.text(xi, 3, f"{v:.0f}", ha="center", color="white", fontsize=8, fontweight="bold")
-    ax.set_xticks(range(len(TEST_SETS)), list(TEST_SETS.values()))
-    ax.set_ylim(0, 100)
-    ax.set_ylabel("Scams caught (recall, %)")
-    ax.set_title("Recall on each test period, models trained on 2011-12 data", loc="left", color=INK)
+    ax.set_xticks(range(len(TEST_SETS)), ["UCI spam", f"Gateway (n={len(aligned('test_2023'))})", "Synthetic scams"])
+    ax.set_ylim(0, 104)
+    ax.set_ylabel("Positive examples flagged (%)")
+    ax.set_title("Historical training · recall by source", loc="left", color=INK)
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.12), ncols=len(models), fontsize=7.5)
     fig.savefig(FIGS / "fig1_drift.png")
     plt.close(fig)
@@ -177,7 +169,7 @@ def fig_categories(model):
                              (axes[1], 0, "Normal texts: % wrongly flagged (lower is better)")]:
         t = table.loc[label].sort_values(table.columns[-1])
         ax.imshow(t.values, cmap="Blues", vmin=0, vmax=100, aspect="auto")
-        ax.set_yticks(range(len(t)), [c.replace("_", " ") for c in t.index], fontsize=7.5)
+        ax.set_yticks(range(len(t)), [f"{c.replace('_', ' ')} ({int((d.category == c).sum())})" for c in t.index], fontsize=7.5)
         ax.set_xticks(range(len(t.columns)), [c.replace(" only", "\nonly").replace("+ ", "+\n") for c in t.columns], fontsize=7.5)
         ax.grid(False)
         for (r, c), v in np.ndenumerate(t.values):
@@ -276,8 +268,9 @@ def main():
     fig_categories(best)
     fig_roc(models)
     fig_training(models)
-    (RESULTS / "errors.md").write_text(errors(best) + "\n\n" + errors(best + "_updated_synth") + "\n")
-    top_words()
+    (RESULTS / "errors.md").write_text(errors(best) + "\n\n" + errors(best + "_updated_synth") + "\n", encoding="utf-8")
+    if (MODELS / "baseline.joblib").exists():
+        top_words()
     print(f"\nFigures saved to {FIGS}")
 
 

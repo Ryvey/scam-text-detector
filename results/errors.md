@@ -23,7 +23,7 @@
 - (0.94) [work] Payroll: Your W-2 will be available in Workday by January 31.
 - (0.84) [service] Lowe's: Your order #48213 is ready for curbside pickup. Park in a pickup spot and tap I'm Here in the app.
 
-## Missed scams (2023): 131 total
+## Missed scams (2023): 130 total
 
 - (0.00) [email protected] / no subject / Are you interested in discreet affair? Open My Link I'll show you everything I'm live On My Website it's free join... https://qi.lv/z3i.
 - (0.01) NOTE: Mukta, your item will return to sender if you don't pick it up at Carterton pick-up point: ajabuv.com/3kmzihF
@@ -64,8 +64,8 @@
 - (0.12) Hi Juan , it's Noah from Thought-Leader. Taylor asked me to reach out to make sure you're registered for tomorrow's webinar? He's taking you behind the scenes to show you exactly HOW land our clients talks and GUARANTEE they go viral with 50k+ views! We're almost at capacity, so now's your chance to register if you haven't already: https://salesmsg.me/fv9IiQ
 - (0.13) Hi Chicko Jhons , it's Noah from Thought-Leader. Taylor asked me to reach out to make sure you're registered for tomorrow's webinar?
 He's taking you behind the scenes to show you exactly HOW land our clients talks and GUARANTEE they go viral with 50k+ views! We're almost at capacity, so now's your chance to register if you haven't already: https://salesmsg.me/fv9IiQ
-- (0.13) Hi Lord Deden , it's Noah from Thought-Leader. Taylor asked me to reach out to make sure you're registered for tomorrow's webinar?
-He's taking you behind the scenes to show you exactly HOW land our clients talks and GUARANTEE they go viral with 50k+ views! We're almost at capacity, so now's your chance to register if you haven't already: https://salesmsg.me/fv9IiQ
 - (0.13) Hi Diana Swift , it's Noah from Thought-Leader. Taylor asked me to reach out to make sure you're registered for tomorrow's webinar?
+He's taking you behind the scenes to show you exactly HOW land our clients talks and GUARANTEE they go viral with 50k+ views! We're almost at capacity, so now's your chance to register if you haven't already: https://salesmsg.me/fv9IiQ
+- (0.13) Hi Lord Deden , it's Noah from Thought-Leader. Taylor asked me to reach out to make sure you're registered for tomorrow's webinar?
 He's taking you behind the scenes to show you exactly HOW land our clients talks and GUARANTEE they go viral with 50k+ views! We're almost at capacity, so now's your chance to register if you haven't already: https://salesmsg.me/fv9IiQ
 - (0.36) NOTE: Mukta, your item will return to sender if you don't pick it up at Carterton pick-up point: ajabuv.com/3kmzihF
