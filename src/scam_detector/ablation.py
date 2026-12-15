@@ -54,7 +54,7 @@ def main():
     for i in indexes:
         if i in paired.index:
             by_id[f"{i}_edited"] = demo[paired.at[i, "edited"]]
-    paired.to_csv(RESULTS / "paired_links.csv", index_label="test_index")
+    paired.to_csv(RESULTS / "paired_links.csv", index_label="test_index", lineterminator="\n")
     for key, value in [("link_effect", summary), ("examples", dict(indices=indexes, cases=by_id))]:
         (RESULTS / f"{key}.json").write_text(json.dumps(value, indent=2) + "\n", encoding="utf-8")
 
