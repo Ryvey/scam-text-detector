@@ -114,7 +114,7 @@ def fig_drift(models):
     ax.set_ylim(0, 100)
     ax.set_ylabel("Scams caught (recall, %)")
     ax.set_title("Recall on each test period, models trained on 2011-12 data", loc="left", color=INK)
-    ax.legend(loc="upper right", fontsize=7.5)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.12), ncols=len(models), fontsize=7.5)
     fig.savefig(FIGS / "fig1_drift.png")
     plt.close(fig)
 
@@ -149,7 +149,8 @@ def fig_regimes(models):
         ax.set_xticks(range(len(REGIMES)), ["Old data\nonly", "+ synthetic\nlegit", "+ 2022\nscams", "+ both"], fontsize=8)
         ax.set_title(metric, loc="left", color=INK, fontsize=9)
         ax.set_ylim(0, 100)
-    axes[0].legend(loc="upper left", fontsize=8)
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="lower center", bbox_to_anchor=(0.5, -0.1), ncols=len(models), fontsize=8)
     fig.suptitle("Effect of training data on the AI-written 2026 test set", x=0.01, y=1.06, ha="left", color=INK)
     fig.savefig(FIGS / "fig2_regimes.png")
     plt.close(fig)
@@ -271,7 +272,7 @@ def main():
     summary_table(models)
     fig_drift(models)
     fig_regimes(models)
-    best = "bert" if "bert" in models else "lstm"
+    best = "lstm"  # the by-type breakdown uses the 5-seed BiLSTM average
     fig_categories(best)
     fig_roc(models)
     fig_training(models)
