@@ -1,7 +1,0 @@
-# Final Project Proposal: Scam Text Detector
-
-For my final project I'm building a scam text message detector and testing a question that matters right now: can a model trained on older scam messages still catch the newer, AI-written ones? Americans lost a record $15.9 billion to scams in 2025, and text messages were the most common way scammers first reached people. AI now makes these messages polished and typo-free, so the old ways of spotting a scam may stop working.
-
-For data, I'll train on the UCI SMS Spam Collection (Almeida et al., 2011), about 5,500 labeled texts from around 2011 and 2012. I'll then test on two newer sets: about 1,500 real English phishing texts collected from public SMS gateways in 2022 and 2023 (Nahapetyan et al., 2024), and about 220 current-style messages, half scams (fake toll fees, bank alerts, crypto offers, job offers) and half normal texts, that I generated with an LLM and checked by hand.
-
-I'll compare three models in PyTorch: a tf-idf plus logistic regression baseline, a BiLSTM, and a fine-tuned DistilBERT. I'll measure precision, recall, and F1 on each test set to see how much performance drops on the newer scams, and then check whether adding AI-written examples to training fixes it. Early results already show the problem: the baseline catches 95% of the old scams but only about 63% of the newer ones. The project is tracked on GitHub, managed with uv, and will include a Gradio web app where you can paste a message and see the scam probability and which words drove the prediction.
