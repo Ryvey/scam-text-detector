@@ -1,7 +1,7 @@
 [project]
 name = "scam-text-detector"
 version = "0.1.0"
-description = "Can scam detectors trained on older text scams catch newer, AI-written ones?"
+description = "ScamScope studies how SMS classifiers respond to changing data and web links."
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
@@ -10,7 +10,9 @@ dependencies = [
     "scikit-learn",
     "pandas",
     "matplotlib",
-    "gradio",
+    "fastapi",
+    "uvicorn",
+    "numpy",
     "tabulate",
     "joblib",
 ]
