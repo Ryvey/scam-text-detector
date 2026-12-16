@@ -91,11 +91,11 @@ Edited recall rose from 52.1% to 84.8%. False alarms rose in every pair, averagi
 
 ## Working with coding agents
 
-Claude was fairly simple to use, and I think it made the visualization of the app look underwhelming. Claude helped build the training pipeline and first demo. Seeing one model at a time made disagreements hard to spot.
+Claude was fairly simple to use, but I thought the app looked underwhelming. It helped me build the training pipeline and a Gradio demo that highlighted influential words. I had to select one model at a time, which made it hard to spot disagreements.
 
-When I clicked my GitHub link, I saw Python code. I wanted my professor to type a new text and see the models respond. The first public demo only checked new texts for links, so I asked for a live Python backend. Codex helped build it, put all three scores side by side, run the paired experiments and draft this report.
+I first asked Codex to improve how the app looked. When I clicked my GitHub link, I saw Python code. Even after we published the website, it could only check new texts for links. Someone worried about a text they just received needs to check that particular message. I asked for live predictions. Now the app shows all three scores side by side.
 
-One lesson from using an agent was to check which messages went into each result. Both files had 425 rows, so a row count looked fine. Codex helped identify the eight different texts in each and align the comparison. That is a check I can repeat on another project.
+Codex also helped audit the results, run the link experiments and draft this report. Two files each had 425 messages, yet only 417 matched. That taught me to ask which examples an agent compared. I learned to ask a similar question about the demo. What actually runs when someone types a new message?
 
 ## How to try the live models
 
