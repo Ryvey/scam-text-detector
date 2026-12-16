@@ -2,23 +2,23 @@
 
 Ryvey Rahman · Columbia University · APAN 5910 Applied Deep Learning & AI · Fall 2026
 
+[Open ScamScope](https://ryvey.github.io/scam-text-detector/) · [GitHub repository](https://github.com/Ryvey/scam-text-detector/tree/feature/live-inference) · [Trained model files](https://github.com/Ryvey/scam-text-detector/releases/tag/inference-v1)
+
 ## Why I chose this problem
 
 I have been scammed a few times by bots online. I thought it would be a good idea if my app could be built into some devices or downloaded so that people could be made aware of scams, especially older adults.
 
-A text that appears to be from a family member illustrates the difficulty. One simulated message starts with “Hi Mom” and asks for help paying a bill from a new phone number. All three updated classifiers let it through. For someone deciding whether to send money, a reassuring label on that message could be more consequential than a missed advertisement.
+One simulated message begins with “Hi Mom.” Someone using a new number asks for help paying a bill. All three updated models let it through. To a recipient deciding whether to send money, a low score could be dangerously reassuring. What cues do these classifiers actually use to raise a warning?
 
-## Research question
+> Updated DistilBERT caught 65 of 66 simulated scams with links. After the addresses were removed, it caught 16.
 
-Can a model trained on historical SMS spam recognize newer phishing messages, and how much does its performance depend on a web address? ScamScope compares three learned classifiers with a simple rule. It then changes one feature of the same messages and tests whether changing the training data improves performance.
+## What earlier work helps explain
 
-The strongest result came from the updated DistilBERT model. It detected 65 of 66 linked synthetic scams. Removing the addresses reduced that count to 16. A follow-up training experiment improved the BiLSTM’s performance on the edited messages, but more legitimate texts triggered warnings.
+Salman, Ikram and Kaafar [1] found URLs in 13% of the spam they studied from 2012 to 2017 and 37% from 2018 to 2023. In my 2023 comparison, all 417 messages contained a web address. That gap raises a sampling question. Their study covered broader spam, while my sample contains only phishing messages from public gateways. Treating 100% as the next point in their trend would confuse a change in the sample with a change over time.
 
-## How earlier research shaped the study
+Nahapetyan and colleagues [2] grouped 67,991 phishing messages into 35,128 campaigns using content similarity. My simpler filter can leave related templates in the sample. A model that recognizes one recurring message pattern could therefore earn credit many times. Repeated templates could also make the uncertainty interval on page 3 too narrow.
 
-Salman, Ikram and Kaafar [1] studied changes in SMS spam over time and tested the robustness of filtering methods. That work motivated the comparison across message sources. The UCI collection [2] combines spam and ordinary messages, while the gateway dataset from Nahapetyan and colleagues [3] contains phishing examples. This difference makes a purely temporal interpretation difficult.
-
-Geirhos and colleagues [4] describe how a predictive shortcut can fail when a familiar cue changes. Ribeiro and colleagues [5] demonstrate how behavioral tests can reveal failures hidden by an aggregate score. I applied these ideas by comparing each linked message with a version that kept the surrounding words. This paired test asks a narrower question than comparing two unrelated collections.
+Geirhos and colleagues [3] describe how a model can learn an easy cue that fails when conditions change. Inspired by the behavioral tests in CheckList [4], I asked two questions. Would the same classifier still flag a message if its link disappeared? Could changing the training examples reduce that dependence without increasing false alarms?
 
 ---
 
@@ -26,28 +26,30 @@ Geirhos and colleagues [4] describe how a predictive shortcut can fail when a fa
 
 ## Three sources with different roles
 
-After removing exact duplicates from the UCI mirror, I used a stratified split with seed 42. Of 5,169 messages, 3,618 went to training, 775 to validation and 776 to testing. The historical positive label means spam, which includes advertising as well as potential fraud.
+**Historical SMS.** After removing exact duplicate texts from the UCI collection [5], a stratified split with seed 42 allocated 3,618 messages to training, 775 to validation and 776 to testing. The positive class includes advertising, so spam is an imperfect proxy for fraud.
 
-For the gateway data, an English-language heuristic and a fingerprint based on the first 40 letters after link and number processing reduced repeated messages. The 2022 pool contributed 1,113 phishing texts. Two saved 2023 snapshots each contained 425 messages, with eight unique to each. I compared only the 417 shared texts after matching exact content and labels. The revised pipeline also breaks timestamp ties deterministically.
+**Gateway phishing.** A heuristic selected likely English messages. To reduce repetition, the pipeline grouped messages by the first 40 letters left after processing links and numbers. The 2022 pool supplied 1,113 training examples. Two saved 2023 snapshots had 425 examples each, with eight unique to each. I compared the 417 shared texts after checking labels. The revised pipeline resolves timestamp ties deterministically.
 
-The synthetic test set contains 109 scams and 110 legitimate texts, including delivery notices, login codes and conversational messages. A separate set of 120 synthetic legitimate texts supplied training examples. The two files share no exact messages. “2026 style” describes the intended writing style. The messages were generated with an LLM and do not represent a random sample of an inbox.
+**Synthetic messages.** An LLM generated 109 scams and 110 legitimate test messages, plus 120 legitimate training messages with no exact test matches. The “2026” label describes a writing style. The original prompts were incompletely recorded, so the saved files define the experiment. This sample cannot establish real inbox prevalence.
 
-## What the models learned from
+## What the models learned
 
-The baseline uses TF-IDF word unigrams and bigrams with logistic regression. A PyTorch BiLSTM trained from scratch embeds words in 100 dimensions, reads both directions with 64 hidden units each, and pools the strongest activations. A fine-tuned DistilBERT [6] provides a pretrained transformer comparison. The neural models used class-weighted losses and the best historical validation F1 over ten BiLSTM epochs or three transformer epochs.
+I compared a web-address rule with TF-IDF logistic regression on individual words and word pairs, a PyTorch BiLSTM trained from scratch and a fine-tuned DistilBERT [6]. The BiLSTM learns 100-dimensional word embeddings, reads in both directions with 64 hidden units each and max-pools over words. Both neural models used class-weighted losses. Historical validation F1 selected the best of ten BiLSTM epochs or three transformer epochs.
 
-Each classifier trained on historical data alone, then with either or both additions. The table shows the updated checkpoints with both additions, plus a rule that flags any detected web address. The decision threshold was 0.50.
+I trained each model four ways using historical texts alone, either addition, or both additions. The table uses both additions and a 0.50 cutoff. Logistic regression caught nine more scams than DistilBERT and issued 22 more false alarms.
 
-| Classifier | Caught / 109 | False alerts / 110 | Precision | F1 | AUC |
+| Classifier | Caught / 109 | False alerts / 110 | Precision | F1 | ROC AUC |
 |---|---:|---:|---:|---:|---:|
 | Link rule | 66 | 2 | 97.1% | .746 | .794 |
 | Logistic regression | 87 | 23 | 79.1% | .795 | .839 |
 | BiLSTM | 85 | 15 | 85.0% | .813 | .869 |
 | DistilBERT | 78 | 1 | 98.7% | .830 | .913 |
 
-*Table 1. Synthetic test results for individual checkpoints. F1 balances precision and recall. ROC AUC measures ranking across thresholds. The link rule makes a binary decision.*
+*Table 1. Synthetic test results for single checkpoints. F1 balances precision and recall. ROC AUC measures ranking across thresholds. The rule has only one operating point.*
 
-The updated logistic model caught nine more scams than DistilBERT but produced 22 more false alerts. A user deciding whether to trust repeated warnings would experience both sides of that difference.
+## Checking for overlap
+
+No historical validation or test text exactly matched training. Lowercasing and trimming outer spaces exposed six validation matches and three test matches, all three spam. Excluding the three changed historical logistic recall from 93/98 (94.9%) to 90/95 (94.7%). The [audit](https://github.com/Ryvey/scam-text-detector/blob/feature/live-inference/results/split_audit.json) holds scores fixed. Validation overlap could still affect checkpoint selection.
 
 ---
 
@@ -55,52 +57,62 @@ The updated logistic model caught nine more scams than DistilBERT but produced 2
 
 ## A benchmark that rewards a simple rule
 
-Historical logistic regression recalled 94.9% of held-out UCI spam and 62.1% of the shared gateway scams. Its updated version reached 94.7% on the gateway set. The updated BiLSTM and DistilBERT reached 98.8% and 98.1%. Yet a simple domain rule caught all 417. Every gateway example was a positive with a web address, so the set could not measure false alarms.
+Historical logistic regression caught 62.1% of the shared gateway scams. With both training additions, recall reached 94.7% for logistic regression, 98.8% for BiLSTM and 98.1% for DistilBERT. A rule that flagged every web address caught all 417. With no legitimate texts in this set, even a model that always sounded the alarm would score perfectly on recall.
 
-The synthetic set exposed the cost of that apparent success. Historical DistilBERT caught 95 scams but flagged 60 legitimate messages. Adding only gateway scams left 58 false alarms. Adding both kinds of training data lowered false alarms to one, while scam detections fell to 78. That tradeoff matters for anyone who depends on routine account notifications.
+The synthetic test exposed the cost of false alarms. Historical DistilBERT caught 95 scams and flagged 60 legitimate messages. Adding only gateway scams left 58 false alarms. Adding both sources reduced false alarms to one, but scam detections fell to 78.
 
-## Paired link deletion
+## Removing links at test time
 
-I selected all 66 synthetic scams that matched the fixed URL or domain pattern, removed each matched span, and rescored the same texts. The cutoff and model weights stayed fixed. The updated transformer lost 49 detections and gained none. Its recall fell 74.2 percentage points, with a 95% paired bootstrap interval of 63.6 to 84.8 points for the decline.
+I took all 66 synthetic scams that matched the web-address pattern, deleted the matched spans and scored the edited texts with the same weights and cutoff. Updated DistilBERT lost 49 detections and gained none. Recall fell by **74.2 percentage points**. A 95% paired bootstrap interval put the decline between 63.6 and 84.8 points.
 
-![Detection before and after removing links](../figures/fig7_links.png)
+![Detections on the same 66 scams with and without links](../figures/fig7_links.png)
 
-*Figure 1. Single checkpoints on the same 66 pairs. “Updated” includes both training additions. The reported interval resamples message pairs 10,000 times and excludes variation from retraining.*
+*Figure 1. Each row uses one checkpoint. Updated models include both training additions. The interval for updated DistilBERT resamples 66 message pairs 10,000 times. It excludes variation from retraining and assumes independent pairs, which similar templates could violate.*
 
-In the dashboard’s delivery example, a request to confirm a missing house number scored 99.7% with the link and 4.4% without it. A second check used the 43 synthetic scams written without web addresses from the outset. Updated DistilBERT caught only 13 of them. Those scenarios also differ in content, so this comparison is descriptive.
+## Where the experiment stops
 
-The historical transformer lost just one detection. Its frequent false alarms offer a reason to be cautious about interpreting that stability. Deletion can also change grammar, urgency or the action a recipient is asked to take. The result establishes sensitivity to this edit, without establishing that a model relies exclusively on links.
+In the dashboard’s delivery example, updated DistilBERT scored a request to confirm a missing house number at 99.7% with the link and 4.4% without it. On the other 43 synthetic scams, written without links from the outset, it caught only 13. Those scenarios differ in content, so the second comparison is descriptive.
+
+The historical transformer lost just one detection on the paired test, yet it also flagged over half the legitimate texts. Stability alone is a poor reason to choose it. Deletion can also change the grammar or remove the requested action. The experiment measures sensitivity to that edit. It cannot establish that the model uses links exclusively.
+
+In a separate live demo, a fictional study invitation with a link scored 99.1% on updated DistilBERT. Without the link it scored 1.1%. This false alarm falls outside the 219 test messages.
 
 ---
 
 # Training for fewer links
 
-Five paired BiLSTM runs tested a possible remedy. For each seed from 1 to 5, I kept the same rows, labels and training settings. In one arm, I removed web addresses from 556 randomly selected gateway training messages. Each pair used the revised deterministic split. These are new runs, separate from the original checkpoints in Table 1.
+For each seed from 1 to 5, I trained two new BiLSTMs on the revised split. One kept the training texts intact. The other removed links from 556 randomly selected 2022 phishing messages. Row order, labels and training settings stayed fixed within each pair.
 
-![Paired training intervention](../figures/fig8_trials.png)
+![Effects of changing the training texts in five matched trials](../figures/fig8_trials.png)
 
-*Figure 2. Thin lines connect matched seeds. Bold lines show means. The panels use different scales. Recall uses 66 edited scams and false alarms use 110 original legitimate texts.*
+*Figure 2. Thin lines join matched seeds. Bold lines show means. The panels use different scales. Recall uses 66 edited scams and false alarms use the original 110 legitimate texts.*
 
-Edited recall rose from 52.1% to 84.8%. False alarms also rose in all five pairs, from 5.8% to 12.0% on average. Full-set mean F1 barely changed, from .835 to .834. This intervention trades more warnings for better coverage. Because the original results inspired the experiment, the next test should use independently collected, consented examples with and without links in both classes.
+Edited recall rose from 52.1% to 84.8%. False alarms rose in every pair, averaging 5.8% before and 12.0% after. Mean F1 on the original 219 texts barely moved, from .835 to .834. The test results inspired this experiment. A stronger follow-up would use fresh, consented examples with and without links in both classes, grouped by campaign.
 
 ## Working with coding agents
 
-Claude was fairly simple to use, and I think it made the visualization of the app look underwhelming. The first interface showed only one model at a time. Showing the scores together makes it easier to see where models disagree.
+Claude was fairly simple to use, and I think it made the visualization of the app look underwhelming. Claude helped build the training pipeline and first demo. Seeing one model at a time made disagreements hard to spot.
 
-Claude helped build the original training pipeline and demo. Codex helped audit the saved results, align the gateway messages, run the paired experiments, redesign the dashboard and draft this report. The audit exposed a limitation that the headline recall numbers hid. The revised app shows disagreements and missed examples and warns that a low score cannot verify a sender.
+When I clicked my GitHub link, I saw Python code. I wanted my professor to type a new text and see the models respond. The first public demo only checked new texts for links, so I asked for a live Python backend. Codex helped build it, put all three scores side by side, run the paired experiments and draft this report.
+
+One lesson from using an agent was to check which messages went into each result. Both files had 425 rows, so a row count looked fine. Codex helped identify the eight different texts in each and align the comparison. That is a check I can repeat on another project.
+
+## How to try the live models
+
+In [ScamScope](https://ryvey.github.io/scam-text-detector/), choose Clear, enter a fictional text and select Analyze message. Five examples use saved scores. New texts go to FastAPI on Render, which runs the trained weights with NumPy and SciPy. In 1,710 [comparisons with reference scores](https://github.com/Ryvey/scam-text-detector/blob/feature/live-inference/serve/README.md), every decision at 0.50 agreed and the largest score difference was below 0.000003. This checks the implementation. Scores cannot verify a sender.
 
 ## References and data
 
 [1] [Salman, M., Ikram, M. & Kaafar, M. A. (2024). Investigating Evasive Techniques in SMS Spam Filtering. IEEE Access.](https://doi.org/10.1109/ACCESS.2024.3364671)
 
-[2] [Almeida, T. A. & Gómez Hidalgo, J. M. SMS Spam Collection. UCI Machine Learning Repository.](https://archive.ics.uci.edu/dataset/228/sms+spam+collection)
+[2] [Nahapetyan, A. et al. (2024). On SMS Phishing Tactics and Infrastructure. IEEE S&P.](https://robocall.science/publication/sp24/) [Gateway data](https://github.com/wspr-ncsu/sms-phishing)
 
-[3] [Nahapetyan, A. et al. (2024). On SMS Phishing Tactics and Infrastructure. IEEE S&P. Data and paper.](https://github.com/wspr-ncsu/sms-phishing)
+[3] [Geirhos, R. et al. (2020). Shortcut Learning in Deep Neural Networks. Nature Machine Intelligence.](https://doi.org/10.1038/s42256-020-00257-z)
 
-[4] [Geirhos, R. et al. (2020). Shortcut Learning in Deep Neural Networks. Nature Machine Intelligence.](https://doi.org/10.1038/s42256-020-00257-z)
+[4] [Ribeiro, M. T. et al. (2020). Beyond Accuracy. Behavioral Testing of NLP Models with CheckList. ACL.](https://aclanthology.org/2020.acl-main.442/)
 
-[5] [Ribeiro, M. T. et al. (2020). Beyond Accuracy. Behavioral Testing of NLP Models with CheckList. ACL.](https://aclanthology.org/2020.acl-main.442/)
+[5] [Almeida, T. A. & Gómez Hidalgo, J. M. SMS Spam Collection. UCI Machine Learning Repository.](https://archive.ics.uci.edu/dataset/228/sms+spam+collection) [TSV mirror](https://github.com/justmarkham/pycon-2016-tutorial/blob/master/data/sms.tsv)
 
 [6] [Sanh, V. et al. (2019). DistilBERT, a distilled version of BERT. arXiv 1910.01108.](https://arxiv.org/abs/1910.01108)
 
-Synthetic data in the repository · data/ai_written_2026.csv and data/synthetic_legit_train.csv
+Synthetic data · [219 test messages](https://github.com/Ryvey/scam-text-detector/blob/feature/live-inference/data/ai_written_2026.csv) · [120 training messages](https://github.com/Ryvey/scam-text-detector/blob/feature/live-inference/data/synthetic_legit_train.csv)
