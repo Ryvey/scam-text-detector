@@ -12,7 +12,9 @@ The updated DistilBERT flagged 65 of 66 synthetic scams containing web addresses
 
 ## Open the demo
 
-[Open the interactive dashboard](https://ryvey.github.io/scam-text-detector/) in your browser. No installation or account is required. The examples show saved results from three trained models. New text uses a simple link check. For live predictions on new messages, see [Run Python locally](#run-python-locally).
+[Open the interactive dashboard](https://ryvey.github.io/scam-text-detector/) in your browser. No installation or account is required. Use **Clear** and type a fictional SMS. Select **Analyze message** to send it to the Python service on Render and get live logistic regression, BiLSTM and DistilBERT scores. Switch training setups and select Analyze again to compare them. A sleeping server can take about a minute to respond. Use fictional or redacted messages only.
+
+The **Live inference** badge identifies new predictions. The five **Saved** examples show recorded predictions and word-level explanations. If the service is unavailable, the site reports that it could not make a prediction. [Backend and verification](serve/README.md) · [Model files](https://github.com/Ryvey/scam-text-detector/releases/tag/inference-v1) · [API status](https://scamscope-ryvey.onrender.com/api/status)
 
 For offline use, download the repository, extract it and double-click `ScamScope.html`. The [editable report](docs/ScamScope_Report.md) is also available in the repository.
 
@@ -21,7 +23,7 @@ For offline use, download the repository, extract it and double-click `ScamScope
 3. In **Model results**, change the test source or training setup. Move the threshold to explore the synthetic confusion matrix. Select an error to open it at the analyzer's fixed 50% threshold.
 4. **Data shift** compares sources, training options, validation histories and category counts. **Link lab** shows paired results and the five-seed training intervention. **Methods** explains scope and limitations.
 
-The public HTML includes recorded classifier scores by ID for all 219 synthetic examples, five redacted featured messages and a simple web-address rule for custom text. The displayed text is redacted for the demo. Recorded scores refer to the original synthetic inputs. Training vocabulary, trained checkpoints and raw message bodies are excluded from the HTML. For live inference on new messages, run the local Python server with trained models. Use fictional or redacted inputs.
+The downloaded offline HTML includes recorded classifier scores by ID for all 219 synthetic examples, five redacted featured messages and a simple web-address rule for custom text. The displayed text is redacted for the demo. Recorded scores refer to the original synthetic inputs. Training vocabulary, trained checkpoints and raw message bodies are excluded from the HTML. To score new messages without sending them to Render, run the local Python server with trusted checkpoints. Use fictional or redacted inputs.
 
 ## Run Python locally
 

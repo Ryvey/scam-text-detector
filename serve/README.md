@@ -25,18 +25,18 @@ The numerical check compares all 219 original predictions and 66 paired edits ac
 
 ## Deploy
 
-The blueprint in `render.yaml` targets one free web service. Its build expects the five checksummed files listed in the manifest as assets of a GitHub release tagged `inference-v1` in this repository. A missing or mismatched file stops deployment. For a private deployment, provision the files privately and omit the download step. The server can use `SCAMSCOPE_ASSETS` to select a different verified directory.
+The deployed API uses the `feature/live-inference` branch. The service was configured directly on Render with automatic deploys disabled. The blueprint in `render.yaml` targets one free web service. Its build expects the five checksummed files listed in the manifest as assets of a GitHub release tagged `inference-v1` in this repository. A missing or mismatched file stops deployment. For a private deployment, provision the files privately and omit the download step. The server can use `SCAMSCOPE_ASSETS` to select a different verified directory.
 
 Run the service with one worker and access logs disabled. `GET /api/status` reports the available models. `POST /api/analyze` accepts JSON with a text field and an optional suffix of either `""` or `"_updated_synth"`. The API accepts up to 600 characters and 80 words, allows one prediction at a time and limits this demo to 30 requests per minute across visitors. Browser cross-origin access is restricted to `https://ryvey.github.io`. The API is public and does not provide authentication.
 
 Verify the service with a fictional message and the website origin before building the hosted page. Use the service's confirmed HTTPS origin with no trailing slash.
 
 ```sh
-uv run python -m scam_detector.dashboard --api-origin https://YOUR-SERVICE.onrender.com --output index.html
+uv run python -m scam_detector.dashboard --api-origin https://scamscope-ryvey.onrender.com --output index.html
 node tests/hosted.cjs index.html
 ```
 
-Publish the generated index only after replacing the example URL and testing both setups. Test once more from the public page. Roll back by publishing the standalone `ScamScope.html` as `index.html` again.
+Publish the generated index only after testing both setups. Test once more from the public page. Roll back by publishing the standalone `ScamScope.html` as `index.html` again.
 
 ## Privacy
 
