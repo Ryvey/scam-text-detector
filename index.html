@@ -139,7 +139,9 @@ code{font-size:13px;color:var(--accent)}
 @media(max-width:1010px){.top{flex-wrap:wrap;gap:0;height:auto;padding-top:15px}nav{order:3;width:100%;gap:27px;overflow:auto}nav a{padding:16px 0 13px}.card{padding:20px}.grid{gap:14px}.verdict{gap:14px}.ring{width:95px;height:95px}.verdict h2{font-size:23px}.score{grid-template-columns:124px 1fr 59px;gap:9px}.hero,.between{flex-wrap:wrap}.split{gap:10px}.split .card{padding:15px}.stress strong{font-size:22px}}
 @media(max-width:800px){.grid,.split{grid-template-columns:1fr}.wrap{width:min(94%,650px)}main.wrap{padding:25px 0}.hero{margin-bottom:18px;gap:16px}.top{padding-top:11px}.gap{margin-top:14px}.verdict p{max-width:none}.score{grid-template-columns:123px 1fr 59px}.card{border-radius:14px}.wide{flex-direction:column;align-items:start}.segment{max-width:100%;overflow:auto}.split .card{padding:20px}.stress strong{font-size:27px}.card>.between{gap:12px}footer{flex-wrap:wrap}.chip{font-size:13px}textarea{min-height:132px}.status{padding:5px 9px}.brand{font-size:21px}.brand svg{width:30px}.impact{font-size:16px}}
 @media(max-width:420px){.card{padding:16px}.segment button{padding:7px 10px}.segment.small button{padding:6px 8px}.verdict{gap:10px}.ring{height:80px;width:80px}.ring b{font-size:26px}.label{gap:7px}.score{font-size:13px;grid-template-columns:112px 1fr 54px}.badge{font-size:11px}.legend{gap:9px}}
+.cloud-note{color:var(--muted);font-size:13px;line-height:1.5;margin:16px 0 0}
 </style>
+<meta name="scamscope-api" content="https://scamscope-ryvey.onrender.com">
 </head>
 <body>
 <header><div class="wrap top">
@@ -207,11 +209,48 @@ for(const r of D.records){
   if(r.after)r.edited=r.text.replace(" [link]","");
 }
 let currentText=D.records[selection].text;
-const isLive=()=>local[suffix]?.length>0;
+// The web service is explicitly enabled only on the published dashboard.
+const hosted = location.origin==="https://ryvey.github.io" ? document.querySelector('meta[name="scamscope-api"]')?.content || "" : "";
+const isLive=()=>Boolean(hosted)||local[suffix]?.length>0;
+let pending=null;
+let readyUntil=0;
+const privacy="Analyze sends your text to ScamScope on Render. Use fictional or redacted text only.";
+function cancelPending(){
+  if(pending)pending.abort();
+  pending=null;
+}
+async function ensureReady(options,signal){
+  if(Date.now()<readyUntil)return;
+  for(let n=0;n<18 && !signal.aborted;n++){
+    try{
+      const res=await fetch(hosted+"/api/status",options);
+      if(res.ok){
+        const status=await res.json();
+        if(keys.every(k=>status[suffix]?.includes(k))){
+          readyUntil=Date.now()+120000;
+          return;
+        }
+      }
+    }catch{if(signal.aborted)throw Error()}
+    await new Promise(resolve=>setTimeout(resolve,3500));
+  }
+  throw Error();
+}
+function validPredictions(rows,text){
+  return Array.isArray(rows)&&[1,2].includes(rows.length)&&rows[0]?.text===text&&rows.every(row=>{
+    if(typeof row?.text!=="string"||!row.models)return false;
+    const models=Object.keys(row.models);
+    return models.length>0&&(!hosted||models.length===keys.length)&&models.every(k=>{
+      const item=row.models[k];
+      return keys.includes(k)&&Number.isFinite(item?.score)&&item.score>=0&&item.score<=1&&
+        (!item.effects||(Array.isArray(item.effects)&&item.effects.every(Number.isFinite)));
+    });
+  });
+}
 
 function showMode(){
-  $("status").innerHTML=isLive()?`${local[suffix].length} local model${local[suffix].length>1?"s":""}`:"Offline demo";
-  $("infoText").innerHTML=`<p>The five sample buttons show recorded scores and word explanations. The case browser lists results by ID for all 219 synthetic examples. Saved results use the original study checkpoints.</p><p>${isLive()?"Custom messages use the available models on this computer. The app does not save your messages.":"New messages use a URL rule offline. Start the Python server with trained checkpoints for live model inference."}</p><p>Scores are uncalibrated. A low score does not verify the sender. Use fictional or redacted messages only.</p>`;
+  $("status").innerHTML=hosted?"Online analyzer":isLive()?`${local[suffix].length} local model${local[suffix].length>1?"s":""}`:"Offline demo";
+  $("infoText").innerHTML=`<p>The five sample buttons show recorded scores and word explanations. The case browser lists results by ID for all 219 synthetic examples. Saved results use the original study checkpoints.</p><p>${hosted?privacy+" The server uses all three trained models. This app does not save submitted messages. The first request may take about a minute.":isLive()?"Custom messages use the available models on this computer. The app does not save your messages.":"New messages use a URL rule offline. Start the Python server with trained checkpoints for live model inference."}</p><p>Scores are uncalibrated. A low score does not verify the sender. Use fictional or redacted messages only.</p>`;
 }
 $("status").onclick=()=>$("info").showModal();
 
@@ -237,10 +276,11 @@ function analyzer(){
     <section class="card">
       <div class="between">${title("sms","Text message")}<button class="subtle" id="clear">${icon("clear",14)} Clear</button></div>
       <div class="input"><textarea id="message" rows="4" maxlength="600" aria-label="Text message" placeholder="Type or paste a redacted SMS here…"></textarea>
-        <div class="between tiny"><span class="label">${icon("lock",14)} Processed locally</span><span id="counter"></span></div>
+        <div class="between tiny"><span class="label">${icon("lock",14)} ${hosted?"Use fictional texts only":"Processed locally"}</span><span id="counter"></span></div>
       </div>
       <h3 class="pad tiny">Redacted samples · scores use original text</h3>
       <div id="examples" class="presets">${labels.map((s,j)=>`<button class="chip" data-value="${D.presets[j]}">${s}</button>`).join("")}</div>
+      ${hosted?'<p class="cloud-note">Analyze sends your text to our Python server on Render. Leave out names, codes and personal details.</p>':""}
       <button id="run" class="primary">${icon("analyzer",20)} Analyze message</button>
       <div id="error" role="alert"></div>
     </section>
@@ -250,12 +290,15 @@ function analyzer(){
   $("message").oninput=()=>{currentText=$("message").value;invalidate()};
   $("clear").onclick=()=>{currentText=$("message").value="";invalidate();$("message").focus()};
   $("run").onclick=()=>run();
-  $("message").onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key==="Enter")run()};
+  $("message").onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key==="Enter"&&!$("run").disabled)run()};
   bind("examples",id=>{currentText=$("message").value=D.records[id].text;run()});
   bind("training",v=>{suffix=v;showMode();analyzer()});
-  if(currentText.trim())run();else invalidate();
+  // Changing tabs or the training setup must never submit a draft.
+  if(currentText.trim()&&(!hosted||D.records.some(r=>r.text===currentText.trim())))run();
+  else invalidate();
 }
 function invalidate(){
+  cancelPending();
   request++; shown=0; entries=[];
   selection=D.records.findIndex(r=>r.text===currentText.trim());
   $("counter").textContent=currentText.length+" / 600";
@@ -275,18 +318,35 @@ async function run(){
   else if(!isLive()) return ruleOnly(text);
   else{
     $("run").disabled=true;
-    $("result").innerHTML='<p class="empty">Scoring locally… First use loads the model weights.</p>';
+    const controller=pending=new AbortController(), signal=controller.signal;
+    const timeout=setTimeout(()=>controller.abort(),hosted?105000:90000);
+    const options={signal,cache:"no-store",credentials:"omit",redirect:"error",referrerPolicy:"no-referrer"};
+    let busy=false;
     try{
-      const res=await fetch("/api/analyze",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text,suffix})});
+      if(hosted){
+        $("result").innerHTML='<p class="empty">Connecting to the three models… The server may take about a minute to wake up.</p>';
+        await ensureReady(options,signal);
+        if(id!==request)return;
+        if(signal.aborted)throw Error();
+      }
+      $("result").innerHTML='<p class="empty">Scoring your message…</p>';
+      const res=await fetch(hosted+"/api/analyze",{...options,method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text,suffix})});
+      busy=res.status===429;
       if(!res.ok)throw Error();
-      const data=await res.json(); if(id!==request)return;
+      const data=await res.json();
+      if(id!==request)return;
+      if(!validPredictions(data,text))throw Error();
       entries=data;
     }catch{
       if(id!==request)return;
-      $("error").innerHTML='<div class="live-error">Local server unavailable. Showing the link rule only.</div>';
-      $("run").disabled=false;return ruleOnly(text);
+      readyUntil=0;
+      $("error").innerHTML='<div class="live-error">'+(busy?"The server is busy. Try again in a few seconds.":"Could not reach the models. Select Analyze again to retry.")+'</div>';
+      $("result").innerHTML=title("pulse","No prediction")+`<p class="empty">Your text is still here. You can also select a saved example to explore recorded predictions.</p>`;
+      return;
+    }finally{
+      clearTimeout(timeout);
+      if(id===request){pending=null;$("run").disabled=false}
     }
-    $("run").disabled=false;
   }
   showResult();
 }
@@ -299,7 +359,7 @@ function showResult(){
   const verdict=hits===n?"Likely scam":hits?"Models disagree":"No flags";
   const caution=wrong?(sample.label?"The majority missed this simulated scam. A low score cannot establish who sent it.":"Most models flagged this legitimate example. This is a false alarm."):
     hits?"Verify the sender independently before acting on the message.":"A low score does not verify the sender or make a message safe.";
-  const badge=sample?"Sample label · "+(sample.label?"Scam":"Legitimate"):n===1&&ids[0]==="baseline"?"Baseline only":"Live inference";
+  const badge=sample?"Saved · "+(sample.label?"Scam":"Legitimate"):n===1&&ids[0]==="baseline"?"Baseline only":"Live inference";
   $("result").innerHTML=`<div class="between">${title("pulse","Model verdict")}<span class="badge">${badge}</span></div>
     <div class="verdict"><div class="ring">
     <svg viewBox="0 0 120 120" fill="none" aria-hidden="true"><circle cx="60" cy="60" r="50" stroke="#28374a" stroke-width="9"/>
@@ -313,14 +373,14 @@ function showResult(){
   const peak=Math.max(.5,...(effects||[]).map(Math.abs));
   let i=0;
   const marked=esc(text).replace(/\S+/g,w=>{
-    if(!effects)return w;
+    if(!effects||i>=effects.length)return w;
     const val=effects[i++], color=val>=0?"255,101,125":"43,220,189";
     return `<mark title="Log-odds change: ${val.toFixed(2)}" style="background:rgba(${color},${.68*Math.abs(val)/peak})">${w}</mark>`;
   });
   $("detail").innerHTML=`<section class="card gap">
     <div class="between">${title("words",effects?"Word impact":"Message detail")}${effects&&n>1?seg("explain",Object.fromEntries(ids.map(k=>[k,k==="baseline"?"Logistic":names[k]])),model,true):names[model]}</div>
     <div class="impact">${marked}</div>
-    <div class="between pad">${effects?'<div class="legend"><span><i class="scale" style="background:var(--rose)"></i> Toward scam</span><span><i class="scale" style="background:var(--accent)"></i> Away from scam</span></div>':'<small>Only case IDs and scores are shown outside the five featured samples.</small>'}
+    <div class="between pad">${effects?'<div class="legend"><span><i class="scale" style="background:var(--rose)"></i> Toward scam</span><span><i class="scale" style="background:var(--accent)"></i> Away from scam</span></div>':`<small>${selection<0?"Live scores. Word impact is available for the five saved examples.":"Only case IDs and scores are shown outside the five featured samples."}</small>`}
     ${entries.length===2?`<button class="ghost" id="edit">${icon("link",16)} ${shown?"Restore link":"Show scores without link"}</button>`:""}</div>
     ${effects?'<p class="note pad">Each color shows how the score shifts when one word is omitted. Intensity is relative within this message.</p>':""}
     ${shown?`<div class="pad">${table(["Model","Original","Edited","Change"],ids.map(k=>[names[k],scoreText(entries[0].models[k].score),scoreText(models[k].score),((models[k].score-entries[0].models[k].score)*100).toFixed(1)+" pp"]))}</div>`:""}
@@ -442,9 +502,10 @@ function methods(){
     <h3>Three learned models</h3><p>TF-IDF logistic regression uses single words and word pairs. A bidirectional LSTM learns word embeddings and pools the strongest hidden activations. <a href="https://arxiv.org/abs/1910.01108">DistilBERT</a> starts with pretrained language representations. Both neural models select the epoch with the best historical validation F1.</p>
     <h3>Reading an explanation</h3><p>The analyzer removes each whitespace-separated word and compares log-odds. Red means removal lowered the score. Teal means removal raised it. Interactions and truncation can change these effects. The BiLSTM keeps 60 tokens and the transformer keeps 64 including special tokens.</p>
     <h3>Why test links?</h3><p><a href="https://arxiv.org/abs/2004.07780">Shortcut learning</a> and <a href="https://aclanthology.org/2020.acl-main.442/">CheckList</a> motivate testing sensitivity to individual cues. A URL rule offers a transparent baseline. The paired test deletes the matched span, which can also change grammar.</p></section></div>
-    <section class="card gap prose">${title("info","Scope & responsible use")}<p>This is an educational prototype. It cannot authenticate senders, inspect sites or protect a phone automatically. Do not paste real credentials or identifying details. Example domains are inert text. Offline custom scoring uses the simple link rule. Run <code>uv run python app.py --open</code> with local weights to compare new messages across trained models.</p></section>`;
+    <section class="card gap prose">${title("info","Scope & responsible use")}<p>This is an educational prototype. It cannot authenticate senders, inspect sites or protect a phone automatically. Do not paste real credentials or identifying details. Example domains are inert text. ${hosted?privacy+" The hosted service returns live model scores for custom texts.":"Offline custom scoring uses the simple link rule."} Run <code>uv run python app.py --open</code> with local weights to compare new messages across trained models.</p></section>`;
 }
 function render(){
+  cancelPending();
   request++;
   const key=Object.hasOwn(tabs,location.hash.slice(1))?location.hash.slice(1):"analyzer";
   $("nav").innerHTML=Object.entries(tabs).map(([k,v])=>`<a href="#${k}" ${k===key?'aria-current="page" class="on"':""}>${icon(k,17)}${v}</a>`).join("");
