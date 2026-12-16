@@ -1,0 +1,6 @@
+fastapi==0.166.0
+uvicorn==0.56.0
+numpy==2.5.5
+scipy==1.18.1
+tokenizers==0.23.3
+safetensors==0.8.0

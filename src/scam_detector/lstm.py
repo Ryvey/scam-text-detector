@@ -10,7 +10,6 @@ gives one scam score.
 """
 
 import json
-import re
 from collections import Counter
 
 import numpy as np
@@ -20,14 +19,7 @@ from torch import nn
 
 from scam_detector.evaluate import MODELS, RESULTS, evaluate, load, training_data
 
-MAX_LEN = 60
-
-
-def tokenize(text):
-    text = text.lower()
-    text = re.sub(r"https?://\S+|www\.\S+|\b[\w-]+\.(com|net|org|info|co|uk|io|top|us)\S*", " <url> ", text)
-    text = re.sub(r"\d+", " <num> ", text)
-    return re.findall(r"<url>|<num>|[a-z']+|[£$€!?]", text)
+from .lstm_tokens import MAX_LEN, tokenize
 
 
 class Vocab:

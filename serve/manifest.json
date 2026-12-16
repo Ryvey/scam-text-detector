@@ -1,0 +1,7 @@
+{
+  "historical-bert.safetensors": "e9c3c9e027f3a957616129fd966508cf7f6a8d55f991cec27cfb868fa416ce96",
+  "historical.safetensors": "203912c80eab92d39f66acd8af54ce38295254c6c40f204efd0f63c05a995989",
+  "tokenizer.json": "5f218e0ea9eaa9f154815cc067351fb941bea26da81bfd12af3ded3cc66fa3ff",
+  "updated-bert.safetensors": "b8ce41f16e0cb1f220d2bacf7497971af79ac9c5ce276e7876bd419ecc5ca320",
+  "updated.safetensors": "5bd064bd65b2d3b063e13165d548e30e7234e2d8e58ee0aada57f8f74de3ab90"
+}
