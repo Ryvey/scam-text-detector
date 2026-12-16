@@ -1,0 +1,69 @@
+{
+  "normalization": "Strip outer whitespace and lowercase only. Count held-out rows matching training.",
+  "scope": "Historical training only, fixed saved scores at 0.50. No refitting or validation reselection.",
+  "train_rows": 3618,
+  "validation": {
+    "total_rows": 775,
+    "exact_matches": 0,
+    "normalized_matches": 6,
+    "positive_matches": 5,
+    "negative_matches": 1
+  },
+  "test": {
+    "total_rows": 776,
+    "exact_matches": 0,
+    "normalized_matches": 3,
+    "positive_matches": 3,
+    "negative_matches": 0
+  },
+  "models": {
+    "baseline": {
+      "all": {
+        "n": 776,
+        "positives": 98,
+        "true_positives": 93,
+        "recall": 0.9489795918367347,
+        "f1": 0.9346733668341709
+      },
+      "excluding_matches": {
+        "n": 773,
+        "positives": 95,
+        "true_positives": 90,
+        "recall": 0.9473684210526315,
+        "f1": 0.9326424870466321
+      }
+    },
+    "lstm": {
+      "all": {
+        "n": 776,
+        "positives": 98,
+        "true_positives": 91,
+        "recall": 0.9285714285714286,
+        "f1": 0.9430051813471503
+      },
+      "excluding_matches": {
+        "n": 773,
+        "positives": 95,
+        "true_positives": 88,
+        "recall": 0.9263157894736842,
+        "f1": 0.9411764705882353
+      }
+    },
+    "bert": {
+      "all": {
+        "n": 776,
+        "positives": 98,
+        "true_positives": 96,
+        "recall": 0.9795918367346939,
+        "f1": 0.9795918367346939
+      },
+      "excluding_matches": {
+        "n": 773,
+        "positives": 95,
+        "true_positives": 93,
+        "recall": 0.9789473684210527,
+        "f1": 0.9789473684210527
+      }
+    }
+  }
+}

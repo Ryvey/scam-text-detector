@@ -88,6 +88,17 @@ The original gateway snapshots differ in eight texts per set. The raw per-run JS
 
 The English filter is a heuristic and the 40-letter fingerprint does not remove every template variant. Changing data source, class composition, period and label definition together cannot isolate temporal drift. Message-level bootstrap intervals do not include model retraining or template dependence. Neither the test class ratio nor the simulated message style establishes production performance. Generator details and original prompts were not recorded consistently. The CSVs are the reproducible inputs.
 
+### Historical split check
+
+[Audit results](results/split_audit.json) show zero exact training matches in either historical holdout. Trimming outer whitespace and lowercasing exposes six validation matches (five spam and one legitimate) and three test matches (all spam). Excluding those three from the saved predictions shifts historical recall from 93/98 to 90/95 for logistic regression, 91/98 to 88/95 for BiLSTM and 96/98 to 93/95 for DistilBERT. This checks sensitivity to the test rows alone. The original validation choices remain in effect.
+
+To reproduce the check from a fresh checkout, prepare the input splits and run the audit. This uses the committed historical predictions, checks row and label alignment, and prints aggregates without modifying the study. The first command downloads the public source snapshots.
+
+```sh
+uv run python -m scam_detector.data
+uv run python -m scam_detector.split_audit
+```
+
 ## Verify and review
 
 ```sh
