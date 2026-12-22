@@ -1,0 +1,41 @@
+text,label,category
+"USPS: Your package 9400 1118 was delivered at 1:42 PM. View the delivery photo at usps.com/informeddelivery",0,delivery
+"Your Amazon order arrives tomorrow. Track it at amazon.com/orders",0,delivery
+"FedEx: Delivery is scheduled for Friday before 5 PM. Manage your delivery at fedex.com/tracking",0,delivery
+"Target: Your order is ready for Drive Up. Tap when you're on the way: target.com/pickup",0,delivery
+"Hi Dana, your framed print shipped this morning. Tracking is at northlightframes.com/track",0,delivery
+"Your cleaning with Dr. Osei is confirmed for Jan 14 at 9:30 AM. Need to change it? parkviewdental.com/visits",0,appointment
+"Reminder: your eye exam is on Monday at 2 PM. Please fill out the intake form at claritywomenseye.com/forms before you arrive.",0,appointment
+"Your haircut with Marcus is booked for Saturday at noon. Reschedule any time at fadehousebk.com/book",0,appointment
+"Mount Sinai: You have a new message from your care team. Sign in to MyChart at mychart.mountsinai.org",0,appointment
+"Happy Paws Vet: Biscuit is due for vaccines in January. Pick a time at happypawsvet.com/schedule",0,appointment
+"Thanks for eating with us tonight! Your receipt is at toasttab.com/receipts",0,receipt
+"Con Edison: Your December bill of $91.14 is ready. View it at coned.com/myaccount. Autopay is on, so no action is needed.",0,receipt
+"Your payment of $65.00 to Verizon went through. See details at verizon.com/bill",0,receipt
+"Square: You paid $14.50 at Hungry Ghost Coffee. Receipt: squareup.com/receipt",0,receipt
+"Your donation of $25 to City Harvest was received. Download your tax receipt at cityharvest.org/receipts",0,receipt
+"Class is cancelled today. I posted the slides at courseworks.columbia.edu so you can catch up.",0,school
+"Butler Library: The book you requested is ready for pickup until Dec 20. Hold details are at library.columbia.edu/account",0,school
+"PS 158: Early dismissal on Wednesday at 11:30 AM. The full calendar is at ps158.org/calendar",0,school
+"Registration for spring opens Monday at 9 AM. Your time slot is listed at ssol.columbia.edu",0,school
+"Tutoring sign-ups for finals week are open. Pick a slot at calendly.com/sps-tutoring",0,school
+"here are the pictures from the trip!! photos.google.com/share/lakeweekend",0,personal
+"this is the recipe I was telling you about seriouseats.com/skillet-lasagna",0,personal
+"Can we move our study session to Thursday? I put my notes at docs.google.com/document/notes",0,personal
+"the apartment I liked is this one, tell me what you think streeteasy.com/building/114",0,personal
+"lol you have to watch this youtube.com/watch?v=catpiano",0,personal
+"Your new debit card has been mailed and should arrive in 5 to 7 days. Learn how to activate it at chase.com/debit",0,account
+"Google: A backup of your phone was completed. Review your storage at one.google.com",0,account
+"Spotify: Your Premium plan renews on Jan 3 for $11.99. Manage your plan at spotify.com/account",0,account
+"Your password was changed today at 4:10 PM. If this was you, you're all set. Help is at support.apple.com",0,account
+"Your statement is now available. Sign in at citi.com to view it.",0,account
+"Delta: Flight 482 to Atlanta now departs from Gate B21. Get your boarding pass at delta.com/mytrips",0,travel
+"Your stay at Harbor Inn is confirmed for Dec 27 to 29. Check-in is at 3 PM. Directions: harborinnmystic.com/directions",0,travel
+"Amtrak: Train 171 is running 20 minutes late. Follow its status at amtrak.com/status",0,travel
+"Your tickets for Friday's show are ready. Open them at ticketmaster.com/user/orders",0,travel
+"MTA: No 7 trains between Queensboro Plaza and Times Sq this weekend. Alternatives are at mta.info/weekend",0,travel
+"Reminder: the tenants meeting is at 7 PM in the lobby. The agenda is at 45river-tenants.org",0,community
+"Our 5K is this Sunday, rain or shine. Course map and start times: queensrunners.org/5k",0,community
+"Hi team, the schedule for next week is posted at wheniwork.com. Let me know if you need a swap.",0,community
+"Thanks for volunteering on Saturday! Photos from the food drive are up at astoriapantry.org/photos",0,community
+"NYC Parks: Your permit for the picnic area is approved. Print a copy at nycgovparks.org/permits",0,community

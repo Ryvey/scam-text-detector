@@ -36,6 +36,8 @@ def main():
         return
     run("robustness")
     run("ablation")
+    run("linked_legit")
+    run("linked_legit", "--retrain")
     run("study")
     run("analysis")
     run("dashboard")

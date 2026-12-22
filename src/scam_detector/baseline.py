@@ -12,12 +12,16 @@ from sklearn.pipeline import make_pipeline
 from scam_detector.evaluate import MODELS, evaluate, training_data
 
 
-def main():
-    train, suffix = training_data()
-    model = make_pipeline(
+def build_model():
+    return make_pipeline(
         TfidfVectorizer(ngram_range=(1, 2), min_df=2, sublinear_tf=True),
         LogisticRegression(class_weight="balanced", max_iter=1000),
     )
+
+
+def main():
+    train, suffix = training_data()
+    model = build_model()
     model.fit(train["text"], train["label"])
 
     MODELS.mkdir(exist_ok=True)

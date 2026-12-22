@@ -16,7 +16,6 @@ from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
 from scam_detector.evaluate import MODELS, RESULTS, evaluate, load, training_data
 
-torch.manual_seed(42)
 MODEL_NAME = "distilbert-base-uncased"
 MAX_LEN = 64
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
@@ -33,9 +32,12 @@ def predict_proba(model, tokenizer, texts, batch_size=64):
     return torch.cat(probs).numpy()
 
 
-def main(epochs=3, batch_size=16, lr=2e-5):
-    train, suffix = training_data()
-    val = load("val")
+def train_model(train, val, seed=42, epochs=3, batch_size=16, lr=2e-5, mixed=False):
+    """Fine-tune on one training set and keep the epoch with the best validation F1.
+
+    mixed=True runs the forward pass in bfloat16, about twice as fast on a CPU.
+    """
+    torch.manual_seed(seed)
     tokenizer = AutoTokenizer.from_pretrained(MODEL_NAME)
     model = AutoModelForSequenceClassification.from_pretrained(MODEL_NAME, num_labels=2).to(DEVICE)
 
@@ -54,7 +56,9 @@ def main(epochs=3, batch_size=16, lr=2e-5):
             enc = tokenizer([texts[j] for j in idx], truncation=True, max_length=MAX_LEN,
                             padding=True, return_tensors="pt").to(DEVICE)
             opt.zero_grad()
-            loss = loss_fn(model(**enc).logits, labels[idx].to(DEVICE))
+            with torch.autocast(DEVICE, dtype=torch.bfloat16, enabled=mixed):
+                logits = model(**enc).logits
+            loss = loss_fn(logits.float(), labels[idx].to(DEVICE))
             loss.backward()
             opt.step()
             losses.append(loss.item())
@@ -68,6 +72,12 @@ def main(epochs=3, batch_size=16, lr=2e-5):
             best_state = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
 
     model.load_state_dict(best_state)
+    return model, tokenizer, history
+
+
+def main():
+    train, suffix = training_data()
+    model, tokenizer, history = train_model(train, load("val"))
     MODELS.mkdir(exist_ok=True)
     model.save_pretrained(MODELS / f"bert{suffix}")
     tokenizer.save_pretrained(MODELS / f"bert{suffix}")
