@@ -34,7 +34,11 @@ const app=vm.createContext({
 const run=src=>vm.runInContext(src,app);
 run(html.split("<script>")[1].split("</script>")[0]);
 (async()=>{
-  assert.equal(calls.length,0);
+  // Opening the page only wakes the server. It must not send any text.
+  assert.equal(calls.length,1);
+  assert.equal(calls[0].url,origin+"/api/status");
+  assert.equal(calls[0].options.body,undefined);
+  calls.length=0;
   assert.match(element("result").innerHTML,/Saved/);
   assert.match(element("page").innerHTML,/sends your text/);
   element("message").value="Meet <b>me</b> tomorrow";

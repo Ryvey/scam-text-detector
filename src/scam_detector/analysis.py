@@ -268,9 +268,10 @@ def main():
     fig_categories(best)
     fig_roc(models)
     fig_training(models)
-    from .study_plots import plot_links, plot_trials
+    from .study_plots import plot_linked_normal, plot_links, plot_trials
     plot_links()
     plot_trials()
+    plot_linked_normal()
     (RESULTS / "errors.md").write_text(errors(best) + "\n\n" + errors(best + "_updated_synth") + "\n", encoding="utf-8")
     if (MODELS / "baseline.joblib").exists():
         top_words()

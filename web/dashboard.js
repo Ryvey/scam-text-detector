@@ -49,6 +49,10 @@ for(const r of D.records){
   r.text=samples[r.id] || ("Recorded sample #"+(r.id+1)+" · "+r.category.replaceAll("_"," "));
   if(r.after)r.edited=r.text.replace(" [link]","");
 }
+// A made-up normal text with a link. It is not one of the 219 test messages.
+const LINKED="linked", example=D.linked_normal.example;
+const linkedCase={id:LINKED,label:0,text:example.text,edited:example.edited};
+const find=i=>i===LINKED?linkedCase:D.records[i];
 let currentText=D.records[selection].text;
 // The web service is explicitly enabled only on the published dashboard.
 const hosted = location.origin==="https://ryvey.github.io" ? document.querySelector('meta[name="scamscope-api"]')?.content || "" : "";
@@ -91,7 +95,7 @@ function validPredictions(rows,text){
 
 function showMode(){
   $("status").innerHTML=hosted?"Online analyzer":isLive()?`${local[suffix].length} local model${local[suffix].length>1?"s":""}`:"Offline demo";
-  $("infoText").innerHTML=`<p>The five sample buttons show recorded scores and word explanations. The case browser lists results by ID for all 219 synthetic examples. Saved results use the original study checkpoints.</p><p>${hosted?privacy+" The server uses all three trained models. This app does not save submitted messages. The first request may take about a minute.":isLive()?"Custom messages use the available models on this computer. The app does not save your messages.":"New messages use a URL rule offline. Start the Python server with trained checkpoints for live model inference."}</p><p>Scores are uncalibrated. A low score does not verify the sender. Use fictional or redacted messages only.</p>`;
+  $("infoText").innerHTML=`<p>The six sample buttons show recorded scores and word explanations. The case browser lists results by ID for all 219 synthetic examples. Saved results use the original study checkpoints.</p><p>${hosted?privacy+" The server uses all three trained models. This app does not save submitted messages. The first request may take about a minute.":isLive()?"Custom messages use the available models on this computer. The app does not save your messages.":"New messages use a URL rule offline. Start the Python server with trained checkpoints for live model inference."}</p><p>Scores are uncalibrated. A low score does not verify the sender. Use fictional or redacted messages only.</p>`;
 }
 $("status").onclick=()=>$("info").showModal();
 
@@ -104,6 +108,8 @@ function ruleOnly(text){
     '<p class="pad">Choose a sample to compare all three recorded model outputs, or start the Python server with local checkpoints to analyze new messages.</p>';
 }
 function stored(record){
+  if(record.id===LINKED)return [record.text,record.edited].map((text,i)=>({text,
+    models:Object.fromEntries(keys.map(k=>[k,example.scores[i][k+suffix]]))}));
   const item=(text,scores,id)=>({text,models:Object.fromEntries(keys.map(k=>{
     const key=k+suffix;
     return [k,D.cases[id]?.[key]||{score:scores[key]}];
@@ -112,6 +118,7 @@ function stored(record){
 }
 function analyzer(){
   const labels=["Delivery","Rewards","Family","Appointment","Personal"];
+  const chips=[...labels.map((s,j)=>[D.presets[j],s]),[LINKED,"Normal text + link"]];
   $("page").innerHTML=hero("Message analyzer","See how three classifiers read the same text message.",modelsSwitch())+`
   <div class="grid">
     <section class="card">
@@ -119,8 +126,8 @@ function analyzer(){
       <div class="input"><textarea id="message" rows="4" maxlength="600" aria-label="Text message" placeholder="Type or paste a redacted SMS here…"></textarea>
         <div class="between tiny"><span class="label">${icon("lock",14)} ${hosted?"Use fictional texts only":"Processed locally"}</span><span id="counter"></span></div>
       </div>
-      <h3 class="pad tiny">Redacted samples · scores use original text</h3>
-      <div id="examples" class="presets">${labels.map((s,j)=>`<button class="chip" data-value="${D.presets[j]}">${s}</button>`).join("")}</div>
+      <h3 class="pad tiny">Saved samples · scam texts are redacted</h3>
+      <div id="examples" class="presets">${chips.map(([id,s])=>`<button class="chip" data-value="${id}">${s}</button>`).join("")}</div>
       ${hosted?'<p class="cloud-note">Analyze sends your text to our Python server on Render. Leave out names, codes and personal details.</p>':""}
       <button id="run" class="primary">${icon("analyzer",20)} Analyze message</button>
       <div id="error" role="alert"></div>
@@ -132,22 +139,22 @@ function analyzer(){
   $("clear").onclick=()=>{currentText=$("message").value="";invalidate();$("message").focus()};
   $("run").onclick=()=>run();
   $("message").onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key==="Enter"&&!$("run").disabled)run()};
-  bind("examples",id=>{currentText=$("message").value=D.records[id].text;run()});
+  bind("examples",id=>{currentText=$("message").value=find(id).text;run()});
   bind("training",v=>{suffix=v;showMode();analyzer()});
   // Changing tabs or the training setup must never submit a draft.
-  if(currentText.trim()&&(!hosted||D.records.some(r=>r.text===currentText.trim())))run();
+  if(currentText.trim()&&(!hosted||currentText.trim()===linkedCase.text||D.records.some(r=>r.text===currentText.trim())))run();
   else invalidate();
 }
 function invalidate(){
   cancelPending();
   request++; shown=0; entries=[];
-  selection=D.records.findIndex(r=>r.text===currentText.trim());
+  selection=currentText.trim()===linkedCase.text?LINKED:D.records.findIndex(r=>r.text===currentText.trim());
   $("counter").textContent=currentText.length+" / 600";
   $("error").textContent="";
   $("run").disabled=!currentText.trim();
-  $("result").innerHTML=title("pulse","Model verdict")+`<p class="empty">${selection<0&&!isLive()?"Offline mode checks new texts for links. Choose a sample to compare all three models.":"Analyze a message to compare predictions."}</p>`;
+  $("result").innerHTML=title("pulse","Model verdict")+`<p class="empty">${selection===-1&&!isLive()?"Offline mode checks new texts for links. Choose a sample to compare all three models.":"Analyze a message to compare predictions."}</p>`;
   $("detail").innerHTML="";
-  for(const b of $("examples").children)b.classList.toggle("on",+b.dataset.value===selection);
+  for(const b of $("examples").children)b.classList.toggle("on",b.dataset.value===String(selection));
 }
 async function run(){
   invalidate();
@@ -155,7 +162,7 @@ async function run(){
   if(!text || text.length>600 || text.split(/\s+/).length>80){
     $("error").innerHTML='<div class="live-error">Enter 1–600 characters, up to 80 words.</div>';return;
   }
-  if(selection>=0) entries=stored(D.records[selection]);
+  if(selection!==-1) entries=stored(find(selection));
   else if(!isLive()) return ruleOnly(text);
   else{
     $("run").disabled=true;
@@ -196,7 +203,7 @@ function showResult(){
   if(!ids.includes(model))model=ids[0];
   const hits=ids.filter(k=>models[k].score>=.5).length;
   const tone=hits===n?"var(--rose)":hits?"var(--amber)":"var(--accent)";
-  const sample=D.records[selection], wrong=sample&&Boolean(sample.label)!==(hits>n/2);
+  const sample=find(selection), wrong=sample&&Boolean(sample.label)!==(hits>n/2);
   const verdict=hits===n?"Likely scam":hits?"Models disagree":"No flags";
   const caution=wrong?(sample.label?"The majority missed this simulated scam. A low score cannot establish who sent it.":"Most models flagged this legitimate example. This is a false alarm."):
     hits?"Verify the sender independently before acting on the message.":"A low score does not verify the sender or make a message safe.";
@@ -221,7 +228,7 @@ function showResult(){
   $("detail").innerHTML=`<section class="card gap">
     <div class="between">${title("words",effects?"Word impact":"Message detail")}${effects&&n>1?seg("explain",Object.fromEntries(ids.map(k=>[k,k==="baseline"?"Logistic":names[k]])),model,true):names[model]}</div>
     <div class="impact">${marked}</div>
-    <div class="between pad">${effects?'<div class="legend"><span><i class="scale" style="background:var(--rose)"></i> Toward scam</span><span><i class="scale" style="background:var(--accent)"></i> Away from scam</span></div>':`<small>${selection<0?"Live scores. Word impact is available for the five saved examples.":"Only case IDs and scores are shown outside the five featured samples."}</small>`}
+    <div class="between pad">${effects?'<div class="legend"><span><i class="scale" style="background:var(--rose)"></i> Toward scam</span><span><i class="scale" style="background:var(--accent)"></i> Away from scam</span></div>':`<small>${selection===-1?"Live scores. Word impact is available for the six saved examples.":"Only case IDs and scores are shown outside the five featured samples."}</small>`}
     ${entries.length===2?`<button class="ghost" id="edit">${icon("link",16)} ${shown?"Restore link":"Show scores without link"}</button>`:""}</div>
     ${effects?'<p class="note pad">Each color shows how the score shifts when one word is omitted. Intensity is relative within this message.</p>':""}
     ${shown?`<div class="pad">${table(["Model","Original","Edited","Change"],ids.map(k=>[names[k],scoreText(entries[0].models[k].score),scoreText(models[k].score),((models[k].score-entries[0].models[k].score)*100).toFixed(1)+" pp"]))}</div>`:""}
@@ -311,6 +318,21 @@ function shift(){
   $("setup").onchange=e=>{setup=e.target.value;shift()};
   $("family").onchange=e=>{matrixModel=e.target.value;shift()};
 }
+function linkedNormal(){
+  const L=D.linked_normal, avg=(rows,k)=>rows.reduce((s,r)=>s+r[k],0)/rows.length;
+  const runs=(m,arm)=>L.runs.filter(r=>r.model===m&&r.arm===arm);
+  const cell=(m,k)=>["updated","plus_linked_normal"].map(arm=>avg(runs(m,arm),k)).map(x=>Number.isInteger(x)?x:x.toFixed(1)).join(" → ");
+  return `<section class="card gap prose"><div class="label">${icon("link",21)}<h2>Do normal texts with links get flagged?</h2></div>
+    <p>Only 2 of the 110 normal texts in the main test match the link rule, so that test could not show this problem. These are ${L.n} new made-up normal texts, and every one has a link.</p>
+    ${table(["Classifier","Wrongly flagged","Link removed"],keys.map(k=>{
+      const r=L.saved[k+suffix];return [names[k],`<span class="warn">${r.flagged} / ${L.n}</span>`,`${r.removed} / ${L.n}`];
+    }))}
+    <h3>Does adding normal texts with links to the training data help?</h3>
+    <p>Each model was trained again on the updated data, with and without 60 other normal texts that have links. Averages use ${runs("lstm","updated").length} BiLSTM seeds and ${runs("bert","updated").length} DistilBERT seeds.</p>
+    ${table(["Classifier","Normal texts flagged / "+L.n,"Linked scams caught / 66","Caught, link removed / 66","All scams caught (%)"],keys.map(k=>[names[k],cell(k,"linked_normal_flagged"),cell(k,"linked_scams_caught"),cell(k,"edited_scams_caught"),
+      ["updated","plus_linked_normal"].map(arm=>(100*avg(runs(k,arm),"recall")).toFixed(1)).join(" → ")]))}
+    <div class="mini">${note("Each cell shows before → after. False alarms fall, but scams without links stay hard to catch. The same LLM wrote both sets of normal texts, so real messages may be harder. The analyzer still uses the original updated models.")}</div></section>`;
+}
 function lab(){
   const avg=(a,k)=>a.reduce((s,r)=>s+r[k],0)/a.length;
   const arms=["intact","remove_half"].map(a=>D.trials.filter(r=>r.arm===a));
@@ -322,6 +344,7 @@ function lab(){
         <b class="red">${(100*r.delta).toFixed(1)} percentage points</b><p class="tiny">95% interval &nbsp; ${r.ci.map(x=>(100*x).toFixed(1)).join(" to ")} pp</p></section>`;
     }).join("")}</div>
     <div class="between mini">${note("Scams caught out of 66 linked synthetic positives. Intervals use 10,000 paired bootstrap samples at a fixed 50% threshold.")}<button class="textlink" id="try">Try a delivery example ${icon("right",16)}</button></div>
+    ${linkedNormal()}
     <section class="card gap prose"><div class="label">${icon("lab",21)}<h2>Can training with fewer links help?</h2></div>
     <p>Ten new BiLSTM runs compare five matched seeds. For each seed, one model trains on intact messages. The other sees the same data with links removed from 556 of the 1,113 gateway training texts.</p>
     ${table(["Metric","Intact training","Fewer links","Difference"],Object.entries({linked_recall:"Linked recall",stripped_recall:"Edited recall",recall:"Full-set recall",false_alarm_rate:"False alarms",f1:"Full-set F1"}).map(([k,label])=>{
@@ -355,6 +378,8 @@ function render(){
 }
 window.addEventListener("hashchange",render);
 showMode();render();
+// Wake the free server as soon as the page opens. No message text is sent.
+if(hosted)fetch(hosted+"/api/status",{cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer"}).catch(()=>{});
 if(["localhost","127.0.0.1"].includes(location.hostname)){
   fetch("/api/status").then(r=>r.json()).then(data=>{local=data;showMode()}).catch(()=>{});
 }

@@ -71,6 +71,16 @@ class StudyTests(unittest.TestCase):
         self.assertTrue((trials.groupby("seed").size() == 2).all())
         self.assertEqual(set(trials.arm), {"intact", "remove_half"})
 
+    def test_linked_normal(self):
+        test = pd.read_csv(ROOT / "data/linked_legit_test.csv")
+        extra = pd.read_csv(ROOT / "data/linked_legit_train.csv")
+        self.assertTrue(test.text.map(has_link).all() and extra.text.map(has_link).all())
+        self.assertTrue((test.label == 0).all() and (extra.label == 0).all())
+        self.assertTrue(set(test.text).isdisjoint(extra.text))
+        self.assertEqual(list(pd.read_csv(RESULTS / "linked_legit.csv").text), list(test.text))
+        runs = pd.DataFrame(read_json("linked_legit_retrain"))
+        self.assertTrue((runs.groupby(["model", "seed"]).arm.nunique() == 2).all())
+
     def test_bundle(self):
         html = (ROOT / "ScamScope.html").read_text(encoding="utf-8")
         payload = html.split('type="application/json">')[1].split("</script>")[0]

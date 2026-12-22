@@ -73,6 +73,39 @@ def plot_trials():
     plt.close(fig)
 
 
+@plt.rc_context(OPTIONS)
+def plot_linked_normal():
+    """Average counts before and after adding 60 normal texts with links to training."""
+    df = pd.DataFrame(read_json("linked_legit_retrain"))
+    fig, axes = plt.subplots(1, 2, figsize=(8.1, 2.2), sharey=True)
+    for ax, col, total, title in zip(axes, ["linked_normal_flagged", "linked_scams_caught"], [40, 66],
+            ["Normal texts wrongly flagged", "Scams caught"]):
+        means = df.groupby(["model", "arm"])[col].mean().unstack() / total
+        for y, model in zip([2, 1, 0], ["baseline", "lstm", "bert"]):
+            a, b = means.loc[model, "updated"], means.loc[model, "plus_linked_normal"]
+            ax.plot([a, b], [y, y], color="#B8C6D6", lw=3)
+            sign = 1 if a >= b else -1
+            for x, c, side in [(a, RUST, sign), (b, TEAL, -sign)]:
+                ax.scatter(x, y, s=55, color=c, zorder=3, edgecolor="white", linewidth=.7)
+                ax.text(x + side*.035, y, f"{x:.0%}", va="center", ha="left" if side > 0 else "right",
+                        fontsize=9.3, color=c, weight="bold")
+        ax.set_xlim(-.1, 1.16)
+        ax.set_ylim(-.55, 2.5)
+        ax.set_xticks(np.arange(5)/4, [f"{v}%" for v in range(0, 101, 25)])
+        ax.set_yticks([2, 1, 0], ["Logistic", "BiLSTM", "DistilBERT"])
+        ax.grid(True, axis="x", color="#E1E7EF", linewidth=.7)
+        ax.set_axisbelow(True)
+        ax.tick_params(length=0, pad=6)
+        ax.set_title(title, loc="left", weight="bold", fontsize=11, pad=8)
+    handles = [plt.Line2D([], [], marker="o", ls="", color=c, label=t) for c, t in
+               [(RUST, "Updated training"), (TEAL, "Plus 60 normal texts with links")]]
+    fig.legend(handles=handles, loc="lower center", ncol=2, frameon=False, bbox_to_anchor=(.5, -.2))
+    fig.subplots_adjust(wspace=.12)
+    fig.savefig(OUT/"fig9_linked_normal.png", bbox_inches="tight", dpi=220)
+    plt.close(fig)
+
+
 if __name__=="__main__":
     plot_links()
     plot_trials()
+    plot_linked_normal()

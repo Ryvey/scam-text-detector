@@ -68,6 +68,14 @@ def metrics(d, prob):
     return m
 
 
+def linked_normal():
+    """Normal texts that contain a link: counts for the saved models, then the retraining runs."""
+    d = pd.read_csv(RESULTS / "linked_legit.csv")
+    cols = [c for c in d if c not in ("text", "label", "category") and not c.endswith("_removed")]
+    saved = {c: dict(flagged=int((d[c] >= .5).sum()), removed=int((d[c + "_removed"] >= .5).sum())) for c in cols}
+    return dict(n=len(d), saved=saved, runs=read_json("linked_legit_retrain"), example=read_json("linked_example"))
+
+
 def collect():
     sets = {}
     for name in TEST_SETS:
@@ -98,7 +106,7 @@ def collect():
         record.pop("edited", None)
         record["id"] = i
     return dict(sets=sets, records=records, presets=examples["indices"], cases=examples["cases"],
-                links=read_json("link_effect"), trials=read_json("robustness"),
+                linked_normal=linked_normal(), links=read_json("link_effect"), trials=read_json("robustness"),
                 history={k: read_json(k + "_history") for k in KEYS if not k.startswith("baseline")})
 
 
