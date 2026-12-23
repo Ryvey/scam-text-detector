@@ -1,6 +1,6 @@
 # ScamScope
 
-**[Launch the ScamScope demo ↗](https://ryvey.github.io/scam-text-detector/)** · [Four-page report](docs/ScamScope_Report.pdf) · [Class discussion guide](docs/Discussion.md)
+**[Launch the ScamScope demo ↗](https://ryvey.github.io/scam-text-detector/)** · [Four-page report](docs/ScamScope_Report.pdf)
 
 **Do SMS classifiers recognize a scam when the link disappears?**
 
@@ -18,7 +18,7 @@ The same model also flagged 35 of 40 normal texts that contain a link. The main 
 
 The **Live inference** badge identifies new predictions. The six **Saved** examples show recorded predictions and word-level explanations. If the service is unavailable, the site reports that it could not make a prediction. [Backend and verification](serve/README.md) · [Model files](https://github.com/Ryvey/scam-text-detector/releases/tag/inference-v1) · [API status](https://scamscope-ryvey.onrender.com/api/status)
 
-For offline use, download the repository, extract it and double-click `ScamScope.html`. The [editable report](docs/ScamScope_Report.md) is also available in the repository.
+For offline use, download the repository, extract it and double-click `ScamScope.html`.
 
 1. In **Analyzer**, start with Delivery. Select **Show scores without link** and compare the scores. Restore the link, then try Family and Appointment. **Normal text + link** shows a false alarm.
 2. Switch between **Historical** and **Updated**. The six featured cases include word removal explanations. The label is the synthetic scenario's intended class.
@@ -142,6 +142,4 @@ Node is optional and only needed for the browser-code unit tests. The Python sui
 | inference, study, analysis, study_plots | Local scoring, exact alignment, summaries and figures |
 | dashboard, run_all | Assemble the self-contained web app and orchestrate training |
 
-[Development and discussion notes](docs/Discussion.md) · [Original proposal](PROPOSAL.md) · [Original interface](figures/fig6_demo.png)
-
-Claude assisted with the first implementation. Codex assisted with the audit, experiments, application, tests and report preparation. Git records the iterations. No service receives messages from the local scoring code.
+Claude assisted with the first implementation, the test on normal texts with links and the final revision of the report. Codex assisted with the audit, link removal experiments, application, tests and report preparation. Git records the iterations. No service receives messages from the local scoring code.
